@@ -10,6 +10,7 @@ export * from "./contracts/common.js";
 export * from "./contracts/catalog.js";
 export * from "./contracts/cart.js";
 export * from "./contracts/orders.js";
+export * from "./contracts/account.js";
 export * from "./contracts/engagement.js";
 export * from "./contracts/admin.js";
 export * from "./contracts/media.js";

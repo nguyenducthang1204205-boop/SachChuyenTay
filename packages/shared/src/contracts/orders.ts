@@ -4,8 +4,28 @@ import type { OrderTotals } from "../domain/pricing.js";
 import { cartItemSchema, couponCodeSchema, type AppliedCoupon } from "./cart.js";
 import { optionalEmailSchema, optionalText, personNameSchema, phoneSchema } from "./common.js";
 
-export const PAYMENT_METHODS = ["cod", "bank", "momo"] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+/** Phương thức khách được chọn khi đặt hàng. */
+export const PAYMENT_METHODS = ["cod", "vnpay"] as const;
+export type CheckoutPaymentMethod = (typeof PAYMENT_METHODS)[number];
+/** Gồm cả phương thức cũ (bank, momo) của các đơn đặt trước khi tích hợp VNPay — chỉ còn để hiển thị. */
+export type PaymentMethod = CheckoutPaymentMethod | "bank" | "momo";
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cod: "COD",
+  vnpay: "VNPay",
+  bank: "Chuyển khoản",
+  momo: "Ví điện tử"
+};
+
+/** unpaid: chưa trả · paid: đã nhận tiền · failed: lần thanh toán online gần nhất thất bại (có thể thử lại). */
+export const PAYMENT_STATUSES = ["unpaid", "paid", "failed"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  unpaid: "Chưa thanh toán",
+  paid: "Đã thanh toán",
+  failed: "Thanh toán thất bại"
+};
 
 export const ORDER_STATUSES = ["pending", "confirmed", "shipping", "completed", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -40,13 +60,68 @@ export interface OrderConfirmation {
   code: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   customerName: string;
   phone: string;
   items: OrderLine[];
   coupon: AppliedCoupon | null;
   totals: Omit<OrderTotals, "freeShippingRemaining" | "freeShippingThreshold">;
   createdAt: string;
+  /** Đơn VNPay chưa thanh toán: chuyển trình duyệt tới đây để trả tiền. */
+  paymentUrl?: string | null;
 }
 
 /** Header dùng để chống tạo trùng đơn khi người dùng bấm nhiều lần / mạng chập chờn. */
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
+/* ---------- Đơn hàng của khách (trang "Tài khoản của tôi") ---------- */
+
+export interface CustomerOrderSummary {
+  code: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  total: number;
+  itemCount: number;
+  createdAt: string;
+  /** Khách còn tự huỷ được (chờ xác nhận và chưa trả tiền). */
+  canCancel: boolean;
+  /** Đơn VNPay còn chờ thanh toán → hiện nút "Thanh toán ngay". */
+  canPay: boolean;
+}
+
+export interface CustomerOrderDetail extends CustomerOrderSummary {
+  customerName: string;
+  phone: string;
+  address: string;
+  note: string | null;
+  coupon: AppliedCoupon | null;
+  totals: Omit<OrderTotals, "freeShippingRemaining" | "freeShippingThreshold">;
+  items: OrderLine[];
+  paidAt: string | null;
+}
+
+export const orderCodeParamSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{6,40}$/, "Mã đơn không hợp lệ")
+});
+
+/* ---------- Thanh toán online ---------- */
+
+export interface PaymentRedirect {
+  paymentUrl: string;
+}
+
+/** Kết quả trang quay về từ cổng thanh toán (đã kiểm tra chữ ký ở server). */
+export interface PaymentReturnResult {
+  /** Chữ ký hợp lệ hay không — false thì không tin bất kỳ thông tin nào khác. */
+  valid: boolean;
+  success: boolean;
+  orderCode: string | null;
+  paymentStatus: PaymentStatus | null;
+  amount: number | null;
+  message: string;
+}

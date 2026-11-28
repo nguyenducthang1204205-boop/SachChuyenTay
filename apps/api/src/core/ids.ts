@@ -16,3 +16,8 @@ const yymmdd = (d: Date) =>
 export function referenceCode(prefix: string, now = new Date()): string {
   return `${prefix}-${yymmdd(now)}-${randomToken(6)}`;
 }
+
+/** Mã tham chiếu chỉ gồm chữ và số (cổng thanh toán không nhận dấu "-"): PREFIX + YYMMDD + 8 ký tự. */
+export function compactReference(prefix: string, now = new Date()): string {
+  return `${prefix}${yymmdd(now)}${randomToken(8)}`;
+}

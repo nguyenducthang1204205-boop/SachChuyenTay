@@ -6,17 +6,19 @@ import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import type { Container } from "./container.js";
 import { errorHandler, notFoundHandler } from "./core/http/problem.js";
+import { accountRoutes, requireCustomer } from "./modules/account/account.routes.js";
 import { authRoutes, requireAdmin } from "./modules/auth/auth.routes.js";
 import { buybackAdminRoutes } from "./modules/buyback/buyback-admin.routes.js";
 import { buybackRoutes } from "./modules/buyback/buyback.routes.js";
 import { catalogAdminRoutes } from "./modules/catalog/catalog-admin.routes.js";
 import { catalogRoutes } from "./modules/catalog/catalog.routes.js";
-import { checkoutRoutes } from "./modules/checkout/checkout.routes.js";
+import { checkoutRoutes, customerOrderRoutes } from "./modules/checkout/checkout.routes.js";
 import { orderAdminRoutes } from "./modules/checkout/order-admin.routes.js";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { mediaAdminRoutes, publicImageRoutes } from "./modules/media/media.routes.js";
 import { newsletterRoutes } from "./modules/newsletter/newsletter.routes.js";
+import { paymentRoutes } from "./modules/payment/payment.routes.js";
 
 export const APP_VERSION = process.env.npm_package_version ?? "0.1.0";
 const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -77,10 +79,19 @@ export function createApp({
   app.use("/images", publicImageRoutes(services.media));
 
   const v1 = Router();
+  const customerOnly = requireCustomer(services.account);
   v1.use(catalogRoutes(services.catalog));
-  v1.use(checkoutRoutes(services.checkout, writeLimiter));
+  v1.use(checkoutRoutes(services.checkout, writeLimiter, customerOnly));
+  v1.use(paymentRoutes(services.payments, logger));
   v1.use(buybackRoutes(services.buyback, writeLimiter));
   v1.use(newsletterRoutes(services.newsletter, writeLimiter));
+
+  /* ---- Tài khoản khách: đăng ký/đăng nhập công khai, đơn hàng của tôi cần đăng nhập ---- */
+  v1.use("/account", accountRoutes(services.account, loginLimiter, config.isProduction));
+  const customerRouter = Router();
+  customerRouter.use(customerOnly);
+  customerRouter.use(customerOrderRoutes(services.checkout, writeLimiter));
+  v1.use("/account", customerRouter);
 
   /* ---- Khu vực quản trị: đăng nhập công khai, còn lại bắt buộc phiên hợp lệ ---- */
   v1.use("/admin/auth", authRoutes(admin.auth, loginLimiter, config.isProduction));

@@ -3,7 +3,7 @@ import { BOOK_SORTS, CONDITION_IDS, type BookDetail, type Category } from "./cat
 import type { AppliedCoupon } from "./cart.js";
 import { emailSchema } from "./common.js";
 import { coverImageUrlSchema } from "./media.js";
-import { ORDER_STATUSES, type OrderLine, type OrderStatus, type PaymentMethod } from "./orders.js";
+import { ORDER_STATUSES, type OrderLine, type OrderStatus, type PaymentMethod, type PaymentStatus } from "./orders.js";
 
 /* ==========================================================================
    Hợp đồng cho khu vực quản trị (/api/v1/admin/*)
@@ -135,12 +135,6 @@ export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   cancelled: []
 };
 
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  cod: "COD",
-  bank: "Chuyển khoản",
-  momo: "Ví điện tử"
-};
-
 export const adminOrderListQuerySchema = z.object({
   q: z.string().trim().max(60).optional(),
   status: z.enum(ORDER_STATUSES).optional(),
@@ -160,6 +154,7 @@ export interface AdminOrderSummary {
   customerName: string;
   phone: string;
   paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   total: number;
   itemCount: number;
   createdAt: string;
@@ -172,6 +167,9 @@ export interface AdminOrderDetail extends AdminOrderSummary {
   coupon: AppliedCoupon | null;
   totals: { subtotal: number; discount: number; shippingFee: number; total: number; savings: number };
   items: OrderLine[];
+  paidAt: string | null;
+  /** Tài khoản khách đặt đơn (null với đơn cũ đặt trước khi có tài khoản). */
+  customerId: number | null;
   updatedAt: string;
 }
 

@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const PAGES = ["index", "shop", "product", "cart", "sell", "admin"] as const;
+const PAGES = ["index", "shop", "product", "cart", "sell", "login", "account", "payment-result", "admin"] as const;
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, "");

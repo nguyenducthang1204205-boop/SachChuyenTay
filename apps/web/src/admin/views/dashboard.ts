@@ -3,7 +3,7 @@ import { formatNumber, formatVnd } from "../../lib/format.js";
 import { html, mount } from "../../lib/html.js";
 import { icon, type IconName } from "../../ui/icons.js";
 import { adminApi } from "../admin.api.js";
-import { formatDate, orderPill, pageHead, tableEmpty } from "../admin.ui.js";
+import { formatDate, orderPill, pageHead, paymentPill, tableEmpty } from "../admin.ui.js";
 
 const stat = (label: string, value: string, iconName: IconName, note?: string, alert = false) =>
   html`<div class="adm-card adm-stat${alert ? " adm-stat--alert" : ""}">
@@ -16,7 +16,7 @@ export const orderRow = (o: AdminOrderSummary) =>
     <td><span class="title">${o.code}</span></td>
     <td>${o.customerName}<div class="muted">${o.phone}</div></td>
     <td class="num">${formatVnd(o.total)}</td>
-    <td>${PAYMENT_METHOD_LABELS[o.paymentMethod]}</td>
+    <td>${PAYMENT_METHOD_LABELS[o.paymentMethod]}<div style="margin-top:4px">${paymentPill(o.paymentStatus)}</div></td>
     <td>${orderPill(o.status)}</td>
     <td class="muted">${formatDate(o.createdAt)}</td>
   </tr>`;

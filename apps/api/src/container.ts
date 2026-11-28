@@ -3,6 +3,8 @@ import { memoryRateLimiter, noRateLimit, type RateLimiterFactory } from "./core/
 import type { Logger } from "./core/logger.js";
 import type { ObjectStorage } from "./core/storage/object-storage.js";
 import type { DatabaseHandle } from "./db/client.js";
+import { AccountService } from "./modules/account/account.service.js";
+import { DrizzleCustomerRepository } from "./modules/account/customer.repository.js";
 import { DrizzleAuthRepository } from "./modules/auth/auth.repository.js";
 import { AuthService } from "./modules/auth/auth.service.js";
 import { BuybackAdminService } from "./modules/buyback/buyback-admin.service.js";
@@ -19,6 +21,23 @@ import { DashboardService } from "./modules/dashboard/dashboard.service.js";
 import { MediaService } from "./modules/media/media.service.js";
 import { DrizzleNewsletterRepository } from "./modules/newsletter/newsletter.repository.js";
 import { NewsletterService } from "./modules/newsletter/newsletter.service.js";
+import { DrizzlePaymentRepository } from "./modules/payment/payment.repository.js";
+import { PaymentService } from "./modules/payment/payment.service.js";
+import type { VnpayConfig } from "./modules/payment/vnpay.js";
+
+const ABANDONED_PAYMENT_GRACE_MINUTES = 15;
+
+/** VNPay chỉ bật khi có đủ mã website (TMN) và khoá bí mật. */
+function vnpayConfig(config: AppConfig): VnpayConfig | null {
+  if (!config.VNPAY_TMN_CODE || !config.VNPAY_HASH_SECRET) return null;
+  return {
+    tmnCode: config.VNPAY_TMN_CODE,
+    hashSecret: config.VNPAY_HASH_SECRET,
+    paymentUrl: config.VNPAY_PAYMENT_URL,
+    returnUrl: config.VNPAY_RETURN_URL,
+    expireMinutes: config.VNPAY_EXPIRE_MINUTES
+  };
+}
 
 export interface ContainerOptions {
   /** Kho lưu ảnh: R2 trên Workers, thư mục trên đĩa khi chạy Node, bộ nhớ khi test. */
@@ -45,6 +64,7 @@ export function createContainer(
   };
   const buybackRepo = new DrizzleBuybackRepository(db);
   const media = new MediaService(options.storage, logger);
+  const payments = new PaymentService(new DrizzlePaymentRepository(db), vnpayConfig(config), logger);
   const rateLimiter: RateLimiterFactory = config.isTest
     ? () => noRateLimit
     : (options.rateLimiter ?? memoryRateLimiter);
@@ -57,7 +77,15 @@ export function createContainer(
     loginLimiter: rateLimiter("login", 10),
     services: {
       catalog: new CatalogService(repos.catalog),
-      checkout: new CheckoutService({ ...repos, logger }),
+      checkout: new CheckoutService({
+        ...repos,
+        payments,
+        logger,
+        // Thời hạn thanh toán bên VNPay + 15 phút dự phòng (khách đang nhập OTP, kết quả về chậm).
+        abandonedPaymentMinutes: config.VNPAY_EXPIRE_MINUTES + ABANDONED_PAYMENT_GRACE_MINUTES
+      }),
+      payments,
+      account: new AccountService(new DrizzleCustomerRepository(db), config.CUSTOMER_SESSION_TTL_DAYS, logger),
       buyback: new BuybackService(buybackRepo, media, logger),
       media,
       newsletter: new NewsletterService(new DrizzleNewsletterRepository(db), config.WELCOME_COUPON_CODE || null)

@@ -30,7 +30,9 @@ async function bookWithStock(stock: number): Promise<AdminBook> {
 }
 
 const order = (bookId: number, quantity = 1) =>
-  ctx.http.post(`${API}/orders`).send({ customer: validCustomer, items: [{ bookId, quantity }], paymentMethod: "cod" });
+  ctx.shopper
+    .post(`${API}/orders`)
+    .send({ customer: validCustomer, items: [{ bookId, quantity }], paymentMethod: "cod" });
 
 const stockOf = async (id: number) => ((await admin.get(`${API}/admin/books/${id}`)).body as AdminBook).stock;
 
@@ -68,6 +70,9 @@ describe("Đặt hàng đồng thời", () => {
           address: "x",
           note: null,
           paymentMethod: "cod",
+          paymentStatus: "unpaid",
+          paidAt: null,
+          customerId: null,
           couponCode: null,
           couponLabel: null,
           couponPercent: null,
@@ -92,7 +97,7 @@ describe("Đặt hàng đồng thời", () => {
   it("đơn nhiều cuốn: trừ kho đúng từng cuốn và lưu đủ dòng đơn", async () => {
     const { body } = await admin.get(`${API}/admin/books?stock=in-stock&pageSize=3`);
     const picked = (body.data as AdminBook[]).slice(0, 3);
-    const res = await ctx.http
+    const res = await ctx.shopper
       .post(`${API}/orders`)
       .send({
         customer: validCustomer,
@@ -110,7 +115,7 @@ describe("Đơn lớn", () => {
     const { body } = await admin.get(`${API}/admin/books?stock=in-stock&pageSize=15&sort=price-asc`);
     const picked = body.data as AdminBook[];
     expect(picked.length).toBe(15);
-    const res = await ctx.http
+    const res = await ctx.shopper
       .post(`${API}/orders`)
       .send({
         customer: validCustomer,
@@ -145,7 +150,7 @@ describe("Huỷ đơn đồng thời", () => {
 describe("Tìm đơn ở trang quản trị", () => {
   it("không dấu, không phân biệt hoa thường, theo cả số điện thoại liền", async () => {
     const { body: b } = await admin.get(`${API}/admin/books?stock=in-stock&pageSize=1`);
-    await ctx.http
+    await ctx.shopper
       .post(`${API}/orders`)
       .send({
         customer: { ...validCustomer, name: "Đặng Thị Huệ", phone: "0912 345 678" },

@@ -106,6 +106,40 @@ export const books = sqliteTable(
   ]
 );
 
+/* ---------- Khách hàng ---------- */
+
+export const customers = sqliteTable("customers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  /** Địa chỉ giao hàng mặc định — điền sẵn ở trang thanh toán. */
+  address: text("address"),
+  /** Định dạng: scrypt$N$r$p$salt$hash (base64url). */
+  passwordHash: text("password_hash").notNull(),
+  isActive: bool("is_active").notNull().default(true),
+  lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
+  ...timestamps
+});
+
+export const customerSessions = sqliteTable(
+  "customer_sessions",
+  {
+    /** SHA-256 của token trong cookie. */
+    id: text("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    userAgent: text("user_agent"),
+    createdAt: createdAt()
+  },
+  (t) => [
+    index("customer_sessions_customer_idx").on(t.customerId),
+    index("customer_sessions_expires_idx").on(t.expiresAt)
+  ]
+);
+
 /* ---------- Checkout ---------- */
 
 export const coupons = sqliteTable(
@@ -134,6 +168,11 @@ export const orders = sqliteTable(
     address: text("address").notNull(),
     note: text("note"),
     paymentMethod: text("payment_method").notNull(),
+    /** unpaid | paid | failed — xem PAYMENT_STATUSES trong @sct/shared. */
+    paymentStatus: text("payment_status").notNull().default("unpaid"),
+    paidAt: integer("paid_at", { mode: "timestamp_ms" }),
+    /** Tài khoản đặt đơn; null với đơn cũ (đặt trước khi bắt buộc đăng nhập). */
+    customerId: integer("customer_id").references(() => customers.id),
     couponCode: text("coupon_code").references(() => coupons.code),
     couponLabel: text("coupon_label"),
     couponPercent: integer("coupon_percent"),
@@ -147,7 +186,11 @@ export const orders = sqliteTable(
     searchText: text("search_text").notNull().default(""),
     ...timestamps
   },
-  (t) => [index("orders_phone_idx").on(t.phone), index("orders_created_at_idx").on(t.createdAt)]
+  (t) => [
+    index("orders_phone_idx").on(t.phone),
+    index("orders_created_at_idx").on(t.createdAt),
+    index("orders_customer_idx").on(t.customerId)
+  ]
 );
 
 export const orderItems = sqliteTable(
@@ -168,6 +211,33 @@ export const orderItems = sqliteTable(
     lineTotal: integer("line_total").notNull()
   },
   (t) => [index("order_items_order_idx").on(t.orderId), check("order_items_qty_positive", sql`${t.quantity} > 0`)]
+);
+
+/**
+ * Mỗi lần khách bấm "thanh toán online" là một dòng (một mã giao dịch `txn_ref` gửi cổng thanh toán),
+ * nên một đơn có thể thử thanh toán lại nhiều lần mà kết quả cũ không lẫn với lần mới.
+ */
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    txnRef: text("txn_ref").notNull().unique(),
+    /** Số tiền VND gửi sang cổng — so khớp khi cổng báo kết quả. */
+    amount: integer("amount").notNull(),
+    /** pending | paid | failed */
+    status: text("status").notNull().default("pending"),
+    /** Mã giao dịch phía cổng (vnp_TransactionNo), mã ngân hàng, mã phản hồi. */
+    transactionNo: text("transaction_no"),
+    bankCode: text("bank_code"),
+    responseCode: text("response_code"),
+    paidAt: integer("paid_at", { mode: "timestamp_ms" }),
+    ...timestamps
+  },
+  (t) => [index("payments_order_idx").on(t.orderId)]
 );
 
 /* ---------- Engagement ---------- */
@@ -237,4 +307,6 @@ export type CouponRow = typeof coupons.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
 export type OrderItemRow = typeof orderItems.$inferSelect;
 export type AdminUserRow = typeof adminUsers.$inferSelect;
+export type CustomerRow = typeof customers.$inferSelect;
+export type PaymentRow = typeof payments.$inferSelect;
 export type BuybackRequestRow = typeof buybackRequests.$inferSelect;

@@ -73,7 +73,7 @@ npm run cf:dev                      # Worker + local D1/R2 via wrangler on http:
   - a service that depends only on the interface;
   - a `*.routes.ts` router factory;
   - wiring in `container.ts` and `app.ts`.
-- **Modules:** `modules/<feature>/` contains `catalog`, `checkout` (cart quote, orders, admin order management), `buyback`, `newsletter`, `auth`, `dashboard`, `media`, `health`. The public read side and admin write side are separate files (e.g. `catalog.repository.ts` vs `catalog-admin.repository.ts`).
+- **Modules:** `modules/<feature>/` contains `catalog`, `checkout` (cart quote, orders, customer orders, admin order management), `payment` (VNPay), `account` (customer accounts), `buyback`, `newsletter`, `auth` (admin), `dashboard`, `media`, `health`. The public read side and admin write side are separate files (e.g. `catalog.repository.ts` vs `catalog-admin.repository.ts`).
 - **Writes without transactions:** D1 has no interactive transactions, so `BEGIN…COMMIT`, `db.transaction()` and `SELECT … FOR UPDATE` are unavailable. Multi-step writes go in **one `db.batch([...])`**, which is atomic: if one statement fails, the whole batch rolls back.
   - **Placing an order** (`DrizzleOrderRepository.place`) runs one batch: stock decrement, order insert, item inserts. The `CHECK (stock >= 0)` constraint is the overselling guard: a violation surfaces as `StockConflictError`, and a duplicate `Idempotency-Key` surfaces as `DuplicateOrderError`.
   - **Changing order status** (`transitionStatus`) uses optimistic locking. Each statement is conditioned on `status = <previous>`, and the call returns `false` if another admin changed the order first.
@@ -87,6 +87,16 @@ npm run cf:dev                      # Worker + local D1/R2 via wrangler on http:
   - `POST /orders` honours an `Idempotency-Key` header: a repeat with the same key returns the existing order with 200.
   - Order status changes must follow `ORDER_TRANSITIONS` in shared.
 - **Search:** accent-insensitive search uses the `books.search_text` column, built by `catalog.search.ts#buildSearchText`. Recompute it whenever title, author, publisher, tags or the category name change; `CatalogAdminService` already does this.
+- **Customer accounts (`modules/account`):**
+  - Separate from admin: tables `customers` / `customer_sessions`, cookie `sct_session` (HttpOnly, SameSite=Strict, `path=/api`). Token helpers are shared in `core/session-token.ts`; scrypt and `getDummyHash` live in `modules/auth/password.ts`.
+  - `POST /orders` requires a customer session (`requireCustomer`); orders store `customer_id`. Customer order routes are under `/account/orders` (list, detail, cancel while `pending` and unpaid, start a new VNPay payment).
+  - A duplicate email on register is a `ValidationError` on `body.email`, so the form shows it next to the field.
+- **Payments (`modules/payment`):**
+  - `vnpay.ts` holds the pure VNPay 2.1.0 protocol (HMAC-SHA512 over sorted, form-encoded params; dates in GMT+7). VNPay is enabled only when `VNPAY_TMN_CODE` and `VNPAY_HASH_SECRET` are set; otherwise `/payments/methods` returns only `cod`.
+  - Every "pay" click inserts a `payments` row with its own `txn_ref`. Results are trusted only with a valid signature and matching amount, and are applied once (`status = 'pending'` guard), in one batch with the order's `payment_status`.
+  - Both the IPN (`/payments/vnpay/ipn`, always 200 + `{RspCode, Message}`) and the return page (`/payments/vnpay/return`) record results, because VNPay cannot reach the IPN on localhost.
+  - `orders.payment_status` is `unpaid | paid | failed`. COD becomes `paid` when an admin marks the order `completed`.
+  - Abandoned VNPay orders (no payment attempt for `VNPAY_EXPIRE_MINUTES` + 15 min) are cancelled and restocked by `CheckoutService.expireAbandonedPayments`: a `setInterval` in `main.ts`, a Cron Trigger (`scheduled` in `worker/index.ts`, `triggers.crons` in `wrangler.jsonc`) on Workers. Test the cron locally with `wrangler dev --test-scheduled` and `GET /cdn-cgi/handler/scheduled`. Legacy `bank`/`momo` orders are never auto-cancelled.
 - **Admin auth:**
   - Routes: `/api/v1/admin/auth/*` is public; everything else under `/api/v1/admin` passes through `requireAdmin`.
   - Sessions: rows in `admin_sessions`; the DB stores the SHA-256 of the token.
@@ -122,6 +132,7 @@ npm run cf:dev                      # Worker + local D1/R2 via wrangler on http:
   - `stores/cart.store.ts` keeps book snapshots in localStorage for instant display.
   - The cart page calls `POST /cart/quote`, then `cartStore.reconcile()` applies server prices and stock.
   - Add-to-cart looks up books with `catalogService.known(id)`, which only works for books previously fetched through `catalogService`.
+- **Customer pages:** `login.html` (login/register; `?next=` is restricted by `safeNext` in `services/session.ts`), `account.html` (orders + profile), `payment-result.html` (VNPay return URL; sends the query back to the API for verification). `services/session.ts#currentCustomer()` asks `/account/me` once per page, since the session cookie is HttpOnly.
 - **Admin SPA:**
   - Routing is hash-based in `src/admin/main.ts`. Each view is a function `(root, params)` that receives a fresh root element, so its listeners die with it.
   - After a write, views call `notifyDataChanged()` to refresh the sidebar badges.

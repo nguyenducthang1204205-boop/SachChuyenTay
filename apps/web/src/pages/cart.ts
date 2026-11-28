@@ -3,16 +3,17 @@ import {
   customerSchema,
   ERROR_CODES,
   givenName,
-  PAYMENT_METHODS,
   type AppliedCoupon,
-  type PaymentMethod
+  type CheckoutPaymentMethod,
+  type Customer
 } from "@sct/shared";
-import { checkoutApi } from "../api/endpoints.js";
+import { checkoutApi, paymentApi } from "../api/endpoints.js";
 import { ApiError, isAbort } from "../api/http.js";
 import { initAppShell } from "../layout/app-shell.js";
 import { byId, debounce } from "../lib/dom.js";
 import { formatVnd } from "../lib/format.js";
 import { html, mount, type SafeHtml } from "../lib/html.js";
+import { currentCustomer, loginUrl } from "../services/session.js";
 import { cartStore, type ReconcileNotice } from "../stores/cart.store.js";
 import { conditionBadge, cover, productUrl } from "../ui/book.js";
 import { emptyState } from "../ui/feedback.js";
@@ -36,12 +37,28 @@ let submitting = false;
 let idempotencyKey: string | null = null;
 /** Giữ dữ liệu form qua các lần render lại. */
 const formData: Record<string, string> = { pay: "cod" };
+/** undefined = đang kiểm tra đăng nhập; null = chưa đăng nhập (đặt hàng bắt buộc đăng nhập). */
+let customer: Customer | null | undefined;
+/** Phương thức server đang mở (VNPay chỉ có khi đã cấu hình cổng). */
+let methods: CheckoutPaymentMethod[] = ["cod"];
 
-const PAYMENT_OPTIONS: Record<PaymentMethod, { title: string; desc: string; icon: IconName }> = {
+const PAYMENT_OPTIONS: Record<CheckoutPaymentMethod, { title: string; desc: string; icon: IconName }> = {
   cod: { title: "Thanh toán khi nhận sách (COD)", desc: "Kiểm tra sách trước khi trả tiền", icon: "wallet" },
-  bank: { title: "Chuyển khoản ngân hàng", desc: "Thông tin chuyển khoản gửi qua SMS/email", icon: "bank" },
-  momo: { title: "Ví điện tử MoMo / ZaloPay", desc: "Quét mã QR sau khi đặt hàng", icon: "phone" }
+  vnpay: {
+    title: "Thanh toán online qua VNPay",
+    desc: "Thẻ ATM, Visa/Mastercard hoặc quét QR ngân hàng",
+    icon: "bank"
+  }
 };
+
+const selectedMethod = (): CheckoutPaymentMethod =>
+  methods.includes(formData.pay as CheckoutPaymentMethod) ? (formData.pay as CheckoutPaymentMethod) : "cod";
+
+/** Điền sẵn thông tin giao hàng từ tài khoản (không ghi đè chữ khách đã gõ). */
+function prefill(c: Customer) {
+  const defaults: Record<string, string | null> = { name: c.name, phone: c.phone, email: c.email, address: c.address };
+  for (const [k, v] of Object.entries(defaults)) if (v && !formData[k]) formData[k] = v;
+}
 
 const newIdempotencyKey = () =>
   typeof crypto.randomUUID === "function"
@@ -107,10 +124,10 @@ function field(
   </div>`;
 }
 
-function paymentOption(method: PaymentMethod): SafeHtml {
+function paymentOption(method: CheckoutPaymentMethod): SafeHtml {
   const o = PAYMENT_OPTIONS[method];
   return html`<label class="pay-option">
-    <input type="radio" name="pay" value="${method}" ${formData.pay === method ? "checked" : ""} />
+    <input type="radio" name="pay" value="${method}" ${selectedMethod() === method ? "checked" : ""} />
     <div><strong>${o.title}</strong><span>${o.desc}</span></div>${icon(o.icon)}
   </label>`;
 }
@@ -141,7 +158,24 @@ function itemsSection(): SafeHtml {
   </section>`;
 }
 
+/** Đặt hàng bắt buộc đăng nhập: chưa đăng nhập thì thay form bằng lời mời đăng nhập (giỏ vẫn giữ nguyên). */
+function loginGate(): SafeHtml {
+  if (customer === undefined) {
+    return html`<section class="panel"><p class="muted" style="margin:0">Đang kiểm tra đăng nhập…</p></section>`;
+  }
+  return html`<section class="panel login-gate" aria-labelledby="gate-title">
+    <h2 class="panel__title" id="gate-title"><span class="num">2</span> Đăng nhập để đặt hàng</h2>
+    <p>Đăng nhập để chúng tôi lưu đơn vào tài khoản của bạn — tiện theo dõi tình trạng giao sách và thanh toán online.
+      Giỏ sách vẫn được giữ nguyên.</p>
+    <div class="login-gate__actions">
+      <a class="btn" href="${loginUrl("cart.html")}">${icon("user")} Đăng nhập</a>
+      <a class="btn btn--ghost" href="${loginUrl("cart.html")}&amp;mode=register">Tạo tài khoản mới</a>
+    </div>
+  </section>`;
+}
+
 function checkoutForm(): SafeHtml {
+  if (!customer) return loginGate();
   return html`<form class="panel" id="checkout-form" novalidate aria-labelledby="ship-title">
     <h2 class="panel__title" id="ship-title"><span class="num">2</span> Thông tin giao hàng</h2>
     <div class="form-grid">
@@ -152,7 +186,7 @@ function checkoutForm(): SafeHtml {
       ${field("note", "Ghi chú cho người giao", { textarea: true, ph: "Ví dụ: giao giờ hành chính, gọi trước khi đến…", full: true })}
     </div>
     <h2 class="panel__title" style="margin-top:32px"><span class="num">3</span> Phương thức thanh toán</h2>
-    <div class="pay-options" role="radiogroup">${PAYMENT_METHODS.map(paymentOption)}</div>
+    <div class="pay-options" role="radiogroup">${methods.map(paymentOption)}</div>
   </form>`;
 }
 
@@ -183,9 +217,13 @@ function summary(): SafeHtml {
     <div class="summary__total"><span>Tổng cộng</span><strong>${formatVnd(t.total)}</strong></div>
     ${t.savings > 0 ? html`<p style="margin:-8px 0 18px;font-size:14px;color:var(--success);font-weight:600">${icon("leaf")} Bạn tiết kiệm ${formatVnd(t.savings)} so với mua sách mới</p>` : null}
     ${t.freeShippingRemaining > 0 ? html`<p style="margin:-6px 0 18px;font-size:13px;color:var(--ink-2)">Mua thêm ${formatVnd(t.freeShippingRemaining)} để được miễn phí giao hàng.</p>` : null}
-    <button class="btn btn--accent btn--lg btn--block" type="submit" form="checkout-form" id="place-order" ${submitting ? "disabled" : ""}>
-      ${submitting ? "Đang xử lý…" : `Đặt hàng · ${formatVnd(t.total)}`}
-    </button>
+    ${
+      customer !== null
+        ? html`<button class="btn btn--accent btn--lg btn--block" type="submit" form="checkout-form" id="place-order" ${submitting || !customer ? "disabled" : ""}>
+            ${submitting ? "Đang xử lý…" : `${selectedMethod() === "vnpay" ? "Thanh toán VNPay" : "Đặt hàng"} · ${formatVnd(t.total)}`}
+          </button>`
+        : html`<a class="btn btn--accent btn--lg btn--block" href="${loginUrl("cart.html")}">Đăng nhập để đặt hàng</a>`
+    }
     <p class="secure-note" id="quote-status">${icon("shield")} Thông tin của bạn được bảo mật tuyệt đối</p>
   </aside>`;
 }
@@ -245,6 +283,7 @@ async function handleCoupon() {
 
 function showSuccess(code: string, text: string) {
   byId("order-code").textContent = `Mã đơn: ${code}`;
+  byId<HTMLAnchorElement>("success-order-link").href = `account.html?order=${encodeURIComponent(code)}`;
   byId("success-text").textContent = text;
   openModal(byId("success-modal"));
 }
@@ -270,12 +309,21 @@ async function placeOrder(form: HTMLFormElement) {
           address: formData.address ?? "",
           note: formData.note
         },
-        paymentMethod: (formData.pay as PaymentMethod) ?? "cod",
+        paymentMethod: selectedMethod(),
         items: cartStore.items(),
         couponCode: appliedCoupon?.code
       },
       idempotencyKey
     );
+
+    if (order.paymentUrl) {
+      // Đơn VNPay: giỏ đã thành đơn (đã giữ sách) → xoá giỏ và chuyển sang cổng thanh toán.
+      cartStore.clear();
+      const button = document.getElementById("place-order");
+      if (button) button.textContent = "Đang chuyển sang VNPay…";
+      location.href = order.paymentUrl;
+      return;
+    }
 
     showSuccess(
       order.code,
@@ -300,8 +348,19 @@ async function placeOrder(form: HTMLFormElement) {
       return renderSummary();
     }
 
+    if (err.status === 401) {
+      // Phiên hết hạn giữa chừng → đăng nhập lại rồi quay về giỏ (giỏ vẫn còn).
+      location.href = loginUrl("cart.html");
+      return;
+    }
+
     idempotencyKey = null;
     switch (err.code) {
+      case ERROR_CODES.PAYMENT_UNAVAILABLE:
+        methods = ["cod"];
+        formData.pay = "cod";
+        toast(err.message, { type: "warn", duration: 5000 });
+        return render();
       case ERROR_CODES.OUT_OF_STOCK:
         toast("Một vài cuốn vừa được người khác mua mất. Giỏ hàng đã được cập nhật.", { type: "warn", duration: 5000 });
         await refreshQuote();
@@ -329,7 +388,9 @@ async function placeOrder(form: HTMLFormElement) {
 liveValidation(root, RULES);
 const remember = (e: Event) => {
   const t = e.target as HTMLInputElement;
-  if (t.name) formData[t.name] = t.value;
+  if (!t.name) return;
+  formData[t.name] = t.value;
+  if (t.name === "pay") renderSummary(); // nút đặt hàng đổi chữ theo phương thức
 };
 root.addEventListener("input", remember);
 root.addEventListener("change", remember);
@@ -369,3 +430,16 @@ cartStore.subscribe(() => {
 
 render();
 void refreshQuote();
+
+Promise.all([
+  currentCustomer().catch(() => null),
+  paymentApi
+    .methods()
+    .then((r) => r.data)
+    .catch(() => methods)
+]).then(([me, available]) => {
+  customer = me;
+  methods = available;
+  if (me) prefill(me);
+  render();
+});

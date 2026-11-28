@@ -1,20 +1,12 @@
-import { createHash, randomBytes } from "node:crypto";
 import type { AdminUser } from "@sct/shared";
 import { UnauthorizedError } from "../../core/errors.js";
 import type { Logger } from "../../core/logger.js";
+import { hashSessionToken as hashToken, newSessionToken } from "../../core/session-token.js";
 import type { AdminUserRow } from "../../db/schema.js";
 import type { AuthRepository } from "./auth.repository.js";
-import { hashPassword, verifyPassword } from "./password.js";
+import { getDummyHash, hashPassword, verifyPassword } from "./password.js";
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const toAdminUser = (u: AdminUserRow): AdminUser => ({ id: u.id, email: u.email, name: u.name });
-
-/**
- * Hash của một mật khẩu giả để thời gian phản hồi giống nhau dù email có tồn tại hay không.
- * Tính lười ở lần đăng nhập đầu: Cloudflare Workers cấm sinh số ngẫu nhiên ở global scope.
- */
-let dummyHash: Promise<string> | undefined;
-const getDummyHash = () => (dummyHash ??= hashPassword("dummy-password-for-timing"));
 
 export class AuthService {
   constructor(
@@ -32,11 +24,13 @@ export class AuthService {
       throw new UnauthorizedError("Email hoặc mật khẩu không đúng.");
     }
 
-    const token = randomBytes(32).toString("base64url");
+    const token = newSessionToken();
     const expiresAt = new Date(Date.now() + this.sessionTtlHours * 3_600_000);
     await this.repo.createSession({ id: hashToken(token), userId: user.id, expiresAt, userAgent });
     await this.repo.touchLogin(user.id);
-    void this.repo.deleteExpiredSessions(new Date()).catch(() => undefined);
+    // Dọn phiên hết hạn ngay trong request (chờ xong): promise "thả nổi" có thể bị Workers huỷ khi đã trả
+    // response, hoặc chạy sau khi DB đã đóng. Lỗi dọn dẹp không được làm hỏng việc đăng nhập.
+    await this.repo.deleteExpiredSessions(new Date()).catch(() => undefined);
     this.logger.info({ adminId: user.id }, "Admin logged in");
     return { token, expiresAt, user: toAdminUser(user) };
   }

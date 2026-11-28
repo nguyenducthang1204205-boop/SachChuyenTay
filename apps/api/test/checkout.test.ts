@@ -74,7 +74,7 @@ describe("POST /cart/quote", () => {
 describe("POST /orders", () => {
   it("tạo đơn, tính tiền ở server và trừ tồn kho", async () => {
     const before = await stockOf(4);
-    const res = await ctx.http
+    const res = await ctx.shopper
       .post(`${API}/orders`)
       .send({
         customer: validCustomer,
@@ -102,14 +102,14 @@ describe("POST /orders", () => {
   });
 
   it("idempotency: gửi lại cùng key không tạo đơn mới", async () => {
-    const body = { customer: validCustomer, paymentMethod: "bank", items: [{ bookId: 7, quantity: 1 }] };
-    const first = await ctx.http
+    const body = { customer: validCustomer, paymentMethod: "cod", items: [{ bookId: 7, quantity: 1 }] };
+    const first = await ctx.shopper
       .post(`${API}/orders`)
       .set("Idempotency-Key", "checkout-abc-123")
       .send(body)
       .expect(201);
     const stockAfterFirst = await stockOf(7);
-    const second = await ctx.http
+    const second = await ctx.shopper
       .post(`${API}/orders`)
       .set("Idempotency-Key", "checkout-abc-123")
       .send(body)
@@ -120,7 +120,7 @@ describe("POST /orders", () => {
 
   it("409 OUT_OF_STOCK và KHÔNG trừ kho dòng nào khi một dòng thiếu hàng", async () => {
     const before = await stockOf(1);
-    const res = await ctx.http
+    const res = await ctx.shopper
       .post(`${API}/orders`)
       .send({
         customer: validCustomer,
@@ -137,7 +137,7 @@ describe("POST /orders", () => {
   });
 
   it("422 khi mã giảm giá không hợp lệ", async () => {
-    const res = await ctx.http
+    const res = await ctx.shopper
       .post(`${API}/orders`)
       .send({
         customer: validCustomer,
@@ -150,7 +150,7 @@ describe("POST /orders", () => {
   });
 
   it("400 với lỗi chi tiết từng trường khi thông tin khách sai", async () => {
-    const res = await ctx.http
+    const res = await ctx.shopper
       .post(`${API}/orders`)
       .send({ customer: { name: "A", phone: "123", address: "ngắn" }, paymentMethod: "cash", items: [] })
       .expect(400);
@@ -167,7 +167,11 @@ describe("POST /orders", () => {
   });
 
   it("400 khi body không phải JSON hợp lệ", async () => {
-    const res = await ctx.http.post(`${API}/orders`).set("Content-Type", "application/json").send("{oops").expect(400);
+    const res = await ctx.shopper
+      .post(`${API}/orders`)
+      .set("Content-Type", "application/json")
+      .send("{oops")
+      .expect(400);
     expect(res.body.code).toBe("VALIDATION_FAILED");
   });
 });

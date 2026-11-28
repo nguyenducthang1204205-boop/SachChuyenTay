@@ -24,6 +24,9 @@
     "LOG_LEVEL": "info",
     // Web và API cùng origin nên không cần CORS; liệt kê thêm domain khác nếu gọi API từ nơi khác.
     "CORS_ORIGINS": ""
+    // VNPay: "VNPAY_RETURN_URL": "https://<domain>/payment-result.html" (mặc định là localhost)
+    // Bí mật: npx wrangler secret put VNPAY_TMN_CODE · npx wrangler secret put VNPAY_HASH_SECRET
+    // Sang môi trường thật: "VNPAY_PAYMENT_URL": "https://pay.vnpay.vn/vpcpay.html"
   },
 
   // CSDL: Cloudflare D1 (SQLite). Tạo một lần: npx wrangler d1 create sach-chuyen-tay --location=apac (cf:setup tự làm).
@@ -47,6 +50,9 @@
     { "name": "WRITE_LIMITER", "namespace_id": "1101", "simple": { "limit": 20, "period": 60 } },
     { "name": "LOGIN_LIMITER", "namespace_id": "1102", "simple": { "limit": 10, "period": 60 } }
   ],
+
+  // Việc định kỳ: huỷ đơn VNPay bỏ dở (quá hạn thanh toán) để trả sách về kệ — handler `scheduled` trong worker.
+  "triggers": { "crons": ["*/10 * * * *"] },
 
   "observability": { "enabled": true }
 }

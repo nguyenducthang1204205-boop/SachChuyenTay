@@ -9,11 +9,20 @@ import {
   type CartQuoteRequest,
   type Category,
   type Condition,
+  type CheckoutPaymentMethod,
   type CreateOrderRequest,
+  type Customer,
+  type CustomerLoginRequest,
+  type CustomerOrderDetail,
+  type CustomerOrderSummary,
   type ListResponse,
   type OrderConfirmation,
   type Paginated,
-  type SubscribeResult
+  type PaymentRedirect,
+  type PaymentReturnResult,
+  type RegisterRequest,
+  type SubscribeResult,
+  type UpdateProfileRequest
 } from "@sct/shared";
 import { request } from "./http.js";
 
@@ -49,4 +58,25 @@ export const engagementApi = {
     request<BuybackRequestReceipt>("/buyback-requests", { method: "POST", body }),
   subscribe: (email: string) =>
     request<SubscribeResult>("/newsletter/subscriptions", { method: "POST", body: { email } })
+};
+
+export const accountApi = {
+  register: (body: RegisterRequest) => request<Customer>("/account/register", { method: "POST", body }),
+  login: (body: CustomerLoginRequest) => request<Customer>("/account/login", { method: "POST", body }),
+  logout: () => request<void>("/account/logout", { method: "POST" }),
+  me: (signal?: AbortSignal) => request<Customer>("/account/me", { signal }),
+  updateProfile: (body: UpdateProfileRequest) => request<Customer>("/account/me", { method: "PATCH", body }),
+  orders: () => request<ListResponse<CustomerOrderSummary>>("/account/orders"),
+  order: (code: string) => request<CustomerOrderDetail>(`/account/orders/${encodeURIComponent(code)}`),
+  cancelOrder: (code: string) =>
+    request<CustomerOrderDetail>(`/account/orders/${encodeURIComponent(code)}/cancel`, { method: "POST" }),
+  payOrder: (code: string) =>
+    request<PaymentRedirect>(`/account/orders/${encodeURIComponent(code)}/payment`, { method: "POST" })
+};
+
+export const paymentApi = {
+  methods: () => request<ListResponse<CheckoutPaymentMethod>>("/payments/methods"),
+  /** Gửi lại nguyên tham số VNPay gắn trên URL trang kết quả để server kiểm tra chữ ký. */
+  verifyVnpayReturn: (params: Record<string, string>) =>
+    request<PaymentReturnResult>("/payments/vnpay/return", { query: params })
 };

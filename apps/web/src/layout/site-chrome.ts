@@ -7,7 +7,7 @@ import { icon } from "../ui/icons.js";
 
 /** Header, menu di động, khung giỏ trượt và footer — dùng chung cho mọi trang. */
 
-export type PageId = "home" | "shop" | "new" | "sell" | "about" | "product" | "cart";
+export type PageId = "home" | "shop" | "new" | "sell" | "about" | "product" | "cart" | "account";
 
 const NAV: ReadonlyArray<{ href: string; label: string; page: PageId }> = [
   { href: "index.html", label: "Trang chủ", page: "home" },
@@ -55,6 +55,7 @@ function headerHtml(page: string | undefined): SafeHtml {
         <input id="header-q" name="q" type="search" placeholder="Tìm tên sách, tác giả…" value="${q}" autocomplete="off" />
       </form>
       <div class="header-actions">
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản của tôi" ${page === "account" ? html`aria-current="page"` : null}>${icon("user")}</a>
         <a class="icon-btn" href="shop.html?wishlist=1" aria-label="Sách yêu thích">${icon("heart")}<span class="count" data-wish-count>0</span></a>
         <button class="icon-btn" type="button" aria-label="Mở giỏ hàng" aria-controls="cart-drawer" data-open-cart>${icon("bag")}<span class="count" data-cart-count>0</span></button>
       </div>
@@ -67,6 +68,7 @@ function headerHtml(page: string | undefined): SafeHtml {
           <input name="q" type="search" placeholder="Tìm tên sách, tác giả…" aria-label="Tìm sách" />
         </form>
         <nav>${mobileLinks}</nav>
+        <a class="btn btn--ghost" href="account.html">${icon("user")} Tài khoản của tôi</a>
         <a class="btn btn--accent" href="sell.html">${icon("wallet")} Bán sách cho chúng tôi</a>
       </div>
     </div>
@@ -103,7 +105,7 @@ function footerHtml(): SafeHtml {
       </ul></div>
     </div>
     <div class="footer-bottom"><span>© ${new Date().getFullYear()} Sách Chuyền Tay. Mỗi cuốn sách, thêm một hành trình.</span>
-      <div class="payments" aria-label="Phương thức thanh toán"><span>COD</span><span>VISA</span><span>MOMO</span><span>VNPAY</span></div>
+      <div class="payments" aria-label="Phương thức thanh toán"><span>COD</span><span>VNPAY</span><span>ATM / VISA</span></div>
     </div>
   </div></footer>`;
 }

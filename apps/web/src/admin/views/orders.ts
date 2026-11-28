@@ -23,6 +23,7 @@ import {
   orderPill,
   pageHead,
   pager,
+  paymentPill,
   setHashQuery,
   tableEmpty,
   tableLoading,
@@ -42,13 +43,21 @@ function detailView(o: AdminOrderDetail) {
   const next = ORDER_TRANSITIONS[o.status];
   return html`${dialogHead(html`Đơn ${o.code} ${orderPill(o.status)}`)}
     <div class="adm-dialog__body">
+      ${
+        o.status === "cancelled" && o.paymentStatus === "paid"
+          ? html`<p class="adm-alert">${icon("alert")} Đơn đã huỷ nhưng khách đã thanh toán online — cần hoàn tiền cho khách qua VNPay.</p>`
+          : null
+      }
       <dl class="adm-dl">
         <dt>Khách hàng</dt><dd><strong>${o.customerName}</strong></dd>
         <dt>Điện thoại</dt><dd><a href="tel:${o.phone}">${o.phone}</a></dd>
         ${o.email ? html`<dt>Email</dt><dd>${o.email}</dd>` : null}
         <dt>Địa chỉ</dt><dd>${o.address}</dd>
         ${o.note ? html`<dt>Ghi chú</dt><dd>${o.note}</dd>` : null}
-        <dt>Thanh toán</dt><dd>${PAYMENT_METHOD_LABELS[o.paymentMethod]}</dd>
+        <dt>Thanh toán</dt><dd>${PAYMENT_METHOD_LABELS[o.paymentMethod]} ${paymentPill(o.paymentStatus)}${
+          o.paidAt ? html` <span class="adm-help">· lúc ${formatDate(o.paidAt)}</span>` : null
+        }</dd>
+        ${o.customerId === null ? html`<dt>Tài khoản</dt><dd class="adm-help">Đơn khách vãng lai (trước khi có tài khoản)</dd>` : null}
         <dt>Đặt lúc</dt><dd>${formatDate(o.createdAt)} <span class="adm-help">· cập nhật ${formatDate(o.updatedAt)}</span></dd>
       </dl>
       <div class="adm-lines">

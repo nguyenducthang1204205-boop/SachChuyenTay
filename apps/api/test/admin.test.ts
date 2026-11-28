@@ -111,7 +111,7 @@ describe("Quản lý sách", () => {
   });
 
   it("không cho xoá sách đã có trong đơn hàng (409 IN_USE)", async () => {
-    await ctx.http
+    await ctx.shopper
       .post(`${API}/orders`)
       .send({ customer: validCustomer, paymentMethod: "cod", items: [{ bookId: 2, quantity: 1 }] })
       .expect(201);
@@ -153,7 +153,7 @@ describe("Quản lý thể loại", () => {
 describe("Quản lý đơn hàng", () => {
   it("đổi trạng thái theo đúng luồng; huỷ đơn hoàn lại tồn kho", async () => {
     const stockBefore = (await ctx.http.get(`${API}/books/8`)).body.stock as number;
-    const order = await ctx.http
+    const order = await ctx.shopper
       .post(`${API}/orders`)
       .send({ customer: validCustomer, paymentMethod: "cod", items: [{ bookId: 8, quantity: 2 }] })
       .expect(201);
