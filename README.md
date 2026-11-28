@@ -73,7 +73,7 @@ Trình duyệt ──► Cloudflare ──┬─ /api/*, /health/*, /images/* �
 - Xem/sửa dữ liệu trực tiếp: `npx wrangler d1 execute DB --remote --command "select count(*) from orders"`, hoặc Dashboard → D1.
 - Rate limit dùng binding Cloudflare (ngưỡng đặt trong `wrangler.jsonc` → `ratelimits`), đếm gần đúng theo từng vùng.
 - Ảnh bìa được cache ở edge khi dùng tên miền riêng (Cache API không hoạt động trên `*.workers.dev`).
-- Log xem ở Cloudflare Dashboard → Workers → `sach-chuyen-tay` → Logs (đã bật `observability`).
+- Log xem ở Cloudflare Dashboard → Workers → `sachchuyentay` → Logs (đã bật `observability`).
 - Gắn tên miền riêng: Dashboard → Worker → Settings → Domains & Routes.
 
 ## Thanh toán VNPay

@@ -5,7 +5,9 @@
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "sach-chuyen-tay",
+  // Phải trùng tên Worker trên Cloudflare (site thật: sachchuyentay.<subdomain>.workers.dev). Đặt sai tên thì
+  // `wrangler deploy` tạo một Worker MỚI thay vì cập nhật site, và Workers Builds báo lỗi.
+  "name": "sachchuyentay",
   "main": "apps/api/src/worker/index.ts",
   "compatibility_date": "2025-09-15",
   "compatibility_flags": ["nodejs_compat"],
