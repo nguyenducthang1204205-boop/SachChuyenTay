@@ -2,17 +2,39 @@ import supertest from "supertest";
 import { bootstrap, type Application } from "../src/bootstrap.js";
 import { loadConfig } from "../src/config/env.js";
 
-/** Ứng dụng hoàn chỉnh chạy trên SQLite in-memory (libsql — cùng SQL với Cloudflare D1), đã migrate + seed. */
-export async function createTestApp(): Promise<Application & { http: ReturnType<typeof supertest> }> {
+/** Khoá VNPay dùng trong test (không phải khoá thật) — test tự ký dữ liệu "cổng gửi về" bằng khoá này. */
+export const TEST_VNPAY = { tmnCode: "TESTTMN1", hashSecret: "TEST_SECRET_KEY_123" } as const;
+
+export type Agent = ReturnType<typeof supertest.agent>;
+
+export const shopperAccount = {
+  name: "Nguyễn Văn An",
+  email: "an@example.com",
+  phone: "0909123456",
+  password: "matkhau-an-123"
+};
+
+/**
+ * Ứng dụng hoàn chỉnh chạy trên SQLite in-memory (libsql — cùng SQL với Cloudflare D1), đã migrate + seed.
+ * `shopper` là một khách đã đăng ký và đăng nhập (giữ cookie phiên) — đặt hàng bắt buộc đăng nhập.
+ */
+export async function createTestApp(
+  overrides: Record<string, string | undefined> = {}
+): Promise<Application & { http: ReturnType<typeof supertest>; shopper: Agent }> {
   const config = loadConfig({
     NODE_ENV: "test",
     UPLOADS_DIR: "memory://",
     DATABASE_URL: ":memory:",
     DB_AUTO_MIGRATE: "true",
-    DB_SEED_IF_EMPTY: "true"
+    DB_SEED_IF_EMPTY: "true",
+    VNPAY_TMN_CODE: TEST_VNPAY.tmnCode,
+    VNPAY_HASH_SECRET: TEST_VNPAY.hashSecret,
+    ...overrides
   });
   const application = await bootstrap(config);
-  return { ...application, http: supertest(application.app) };
+  const shopper = supertest.agent(application.app);
+  await shopper.post(`${API}/account/register`).send(shopperAccount).expect(201);
+  return { ...application, http: supertest(application.app), shopper };
 }
 
 export const API = "/api/v1";

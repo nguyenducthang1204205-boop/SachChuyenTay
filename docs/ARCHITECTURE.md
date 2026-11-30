@@ -100,6 +100,18 @@ src/
 - **Validation form** dùng chính schema Zod của server → thông điệp lỗi giống nhau ở cả hai phía; lỗi 400 từ server cũng được gắn vào đúng ô nhập.
 - **Mỗi khối dữ liệu tự xử lý loading/lỗi** (skeleton, nút "Thử lại"), một API chậm không làm hỏng cả trang.
 
+## Tài khoản khách hàng & thanh toán
+
+- **Tài khoản** (`modules/account`): tách hẳn khỏi tài khoản quản trị — bảng `customers` / `customer_sessions`, cookie `sct_session` (`HttpOnly`, `SameSite=Strict`, `path=/api`). Cùng cách băm mật khẩu (scrypt) và lưu SHA-256 của token như phía quản trị (`core/session-token.ts`). Đăng nhập sai trả cùng một thông báo dù email có tồn tại hay không.
+- **Đặt hàng bắt buộc đăng nhập:** `POST /orders` đi qua `requireCustomer`; đơn lưu `customer_id`. Khách xem đơn, tự huỷ đơn chờ xác nhận chưa trả tiền (hoàn kho trong cùng batch) và thanh toán lại ở `/account/orders/*`. Đơn của người khác luôn trả 404.
+- **VNPay** (`modules/payment`):
+  - `vnpay.ts` là giao thức thuần (ký HMAC-SHA512, ngày giờ GMT+7) — test được không cần mạng.
+  - Mỗi lần bấm thanh toán là một dòng `payments` với `txn_ref` riêng → thanh toán lại không lẫn kết quả cũ.
+  - Kết quả chỉ được ghi khi chữ ký đúng và số tiền khớp, đúng một lần (điều kiện `status = 'pending'`), trong một batch cùng `orders.payment_status`.
+  - Cả IPN (server→server) và trang quay về (Return URL) đều ghi nhận kết quả — ở localhost VNPay không gọi được IPN.
+  - Đơn VNPay bỏ dở (quá thời hạn thanh toán + 15 phút, tính từ lần bấm thanh toán gần nhất) được tự huỷ và hoàn kho: `setInterval` khi chạy Node, Cron Trigger khi chạy trên Workers. Sách cũ thường chỉ có một bản, không thể để đơn bỏ dở giữ sách mãi.
+- **COD:** đơn chuyển "đã thanh toán" khi quản trị đánh dấu giao xong.
+
 ## Khu vực quản trị
 
 - **Xác thực:** mật khẩu băm bằng scrypt (`modules/auth/password.ts`). Đăng nhập tạo phiên trong bảng `admin_sessions`; cookie `sct_admin` là `HttpOnly` (JS không đọc được) + `SameSite=Strict` (chống CSRF) + `Secure` ở production. DB chỉ lưu SHA-256 của token. Endpoint đăng nhập có rate-limit riêng và trả cùng một thông báo cho sai email / sai mật khẩu.

@@ -67,14 +67,24 @@ Trình duyệt ──► Cloudflare ──┬─ /api/*, /health/*, /images/* �
 
 **Lưu ý**
 
-- **Gói Workers Free giới hạn 10 ms CPU mỗi request.** Đăng nhập quản trị băm mật khẩu bằng scrypt (~40 ms CPU), nên có thể bị Cloudflare từ chối (lỗi 1102). Trang bán hàng thường nằm trong giới hạn. Dùng gói Workers Paid (5 USD/tháng, 30 giây CPU) cho production.
+- **Gói Workers Free giới hạn 10 ms CPU mỗi request.** Đăng ký / đăng nhập (khách và quản trị) băm mật khẩu bằng scrypt (~40 ms CPU), nên có thể bị Cloudflare từ chối (lỗi 1102). Các trang khác thường nằm trong giới hạn. Dùng gói Workers Paid (5 USD/tháng, 30 giây CPU) cho production.
 - D1 gói miễn phí: 5 GB, 5 triệu lượt đọc dòng và 100.000 lượt ghi dòng mỗi ngày. R2 gói miễn phí: 10 GB, 1 triệu lượt ghi, 10 triệu lượt đọc mỗi tháng, không tính phí băng thông.
 - Sao lưu D1: Cloudflare tự giữ lịch sử 30 ngày (Time Travel) — khôi phục bằng `npx wrangler d1 time-travel restore DB --timestamp=…`; xuất file: `npx wrangler d1 export DB --remote --output=backup.sql`.
 - Xem/sửa dữ liệu trực tiếp: `npx wrangler d1 execute DB --remote --command "select count(*) from orders"`, hoặc Dashboard → D1.
 - Rate limit dùng binding Cloudflare (ngưỡng đặt trong `wrangler.jsonc` → `ratelimits`), đếm gần đúng theo từng vùng.
 - Ảnh bìa được cache ở edge khi dùng tên miền riêng (Cache API không hoạt động trên `*.workers.dev`).
-- Log xem ở Cloudflare Dashboard → Workers → `sach-chuyen-tay` → Logs (đã bật `observability`).
+- Log xem ở Cloudflare Dashboard → Workers → `sachchuyentay` → Logs (đã bật `observability`).
 - Gắn tên miền riêng: Dashboard → Worker → Settings → Domains & Routes.
+
+## Thanh toán VNPay
+
+1. Đăng ký tài khoản sandbox tại https://sandbox.vnpayment.vn/devreg/ để nhận `vnp_TmnCode` và `vnp_HashSecret`.
+2. Dev: thêm vào `apps/api/.env` — `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` (mặc định `VNPAY_RETURN_URL=http://localhost:5173/payment-result.html`). Thiếu hai biến này thì chỉ có COD.
+3. Cloudflare: `npx wrangler secret put VNPAY_TMN_CODE`, `npx wrangler secret put VNPAY_HASH_SECRET`, và đặt `VNPAY_RETURN_URL` = `https://<domain>/payment-result.html` trong `vars` của `wrangler.jsonc`.
+4. Khai báo **IPN URL** `https://<domain>/api/v1/payments/vnpay/ipn` trong trang quản lý merchant của VNPay. Ở localhost VNPay không gọi được IPN — trang kết quả (Return URL) cũng ghi nhận kết quả sau khi kiểm chữ ký, nên dev vẫn chạy đủ luồng.
+5. Thẻ test sandbox: ngân hàng NCB, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
+
+Mỗi lần bấm thanh toán là một dòng trong bảng `payments` (mã `vnp_TxnRef` riêng), nên khách thanh toán lại được khi lần trước thất bại. Kết quả chỉ được ghi khi chữ ký HMAC-SHA512 hợp lệ và số tiền khớp; ghi đúng một lần dù VNPay gửi IPN nhiều lần. Đơn COD tự chuyển "đã thanh toán" khi quản trị đánh dấu giao xong. Đơn VNPay bỏ dở (quá `VNPAY_EXPIRE_MINUTES` + 15 phút kể từ lần bấm thanh toán gần nhất) được tự huỷ và trả sách về kệ — mỗi 5 phút khi chạy Node, mỗi 10 phút bằng Cron Trigger trên Cloudflare.
 
 ## Ảnh
 
@@ -94,11 +104,15 @@ Tiền tố `/api/v1`. Lỗi luôn trả về dạng [RFC 9457 Problem Details](
 | GET    | `/books/:id/related?limit=4`     | Sách liên quan                                                                                                                                                                                                          |
 | GET    | `/categories` · `/conditions`    | Thể loại / tình trạng kèm số đầu sách                                                                                                                                                                                   |
 | POST   | `/cart/quote`                    | Báo giá giỏ: kiểm tra tồn kho, áp mã giảm giá, tính tổng                                                                                                                                                                |
-| POST   | `/orders`                        | Đặt hàng (header `Idempotency-Key` để chống tạo trùng)                                                                                                                                                                  |
+| POST   | `/orders`                        | Đặt hàng — **bắt buộc đăng nhập** (cookie `sct_session`); header `Idempotency-Key` chống tạo trùng; đơn VNPay trả kèm `paymentUrl`                                                                                      |
 | POST   | `/buyback-requests`              | Gửi yêu cầu thu mua sách cũ, kèm tối đa 4 ảnh (`photos`: data URL base64)                                                                                                                                               |
 | POST   | `/newsletter/subscriptions`      | Đăng ký bản tin                                                                                                                                                                                                         |
 | GET    | `/health/live` · `/health/ready` | Health check (ngoài tiền tố `/api/v1`)                                                                                                                                                                                  |
 | GET    | `/images/covers/…`               | Ảnh bìa đã tải lên (ngoài tiền tố `/api/v1`, cache `immutable`)                                                                                                                                                         |
+
+**Tài khoản khách** (`/api/v1/account/*`, cookie phiên HttpOnly `sct_session`): `POST /account/register|login|logout`, `GET|PATCH /account/me`, `GET /account/orders`, `GET /account/orders/:code`, `POST /account/orders/:code/cancel` (chỉ khi chờ xác nhận và chưa thanh toán), `POST /account/orders/:code/payment` (tạo lần thanh toán VNPay mới).
+
+**Thanh toán**: `GET /payments/methods`, `GET /payments/vnpay/ipn` (VNPay gọi server→server), `GET /payments/vnpay/return` (trang `payment-result.html` gửi lại query VNPay để server kiểm chữ ký).
 
 **API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
 

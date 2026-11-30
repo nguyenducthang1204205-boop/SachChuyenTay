@@ -6,7 +6,8 @@ import {
   type AdminOrderSummary,
   type OrderStatus,
   type Paginated,
-  type PaymentMethod
+  type PaymentMethod,
+  type PaymentStatus
 } from "@sct/shared";
 import { BusinessRuleError, ConflictError, NotFoundError } from "../../core/errors.js";
 import type { Logger } from "../../core/logger.js";
@@ -20,6 +21,7 @@ export function toOrderSummary(o: OrderListRow): AdminOrderSummary {
     customerName: o.customerName,
     phone: o.phone,
     paymentMethod: o.paymentMethod as PaymentMethod,
+    paymentStatus: o.paymentStatus as PaymentStatus,
     total: o.total,
     itemCount: o.itemCount,
     createdAt: o.createdAt.toISOString()
@@ -50,6 +52,8 @@ function toOrderDetail(o: OrderAggregate): AdminOrderDetail {
       unitPrice: i.unitPrice,
       lineTotal: i.lineTotal
     })),
+    paidAt: o.paidAt?.toISOString() ?? null,
+    customerId: o.customerId,
     updatedAt: o.updatedAt.toISOString()
   };
 }
@@ -103,7 +107,11 @@ export class OrderAdminService {
         `Không thể chuyển đơn từ “${ORDER_STATUS_LABELS[current]}” sang “${ORDER_STATUS_LABELS[next]}”.`
       );
     }
-    const changed = await this.orders.transitionStatus(id, current, next, { restock: next === "cancelled" });
+    const changed = await this.orders.transitionStatus(id, current, next, {
+      restock: next === "cancelled",
+      // COD: giao xong nghĩa là đã thu tiền.
+      markPaid: next === "completed" && order.paymentMethod === "cod"
+    });
     if (!changed) throw new ConflictError("Đơn hàng vừa được cập nhật ở nơi khác. Hãy tải lại và thử lại.");
     this.logger.info({ orderCode: order.code, from: current, to: next, adminId }, "Order status changed");
     return this.get(id);

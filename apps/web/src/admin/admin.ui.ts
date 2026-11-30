@@ -1,5 +1,5 @@
-import type { BuybackStatus, OrderStatus, PageMeta } from "@sct/shared";
-import { BUYBACK_STATUS_LABELS, ORDER_STATUS_LABELS } from "@sct/shared";
+import type { BuybackStatus, OrderStatus, PageMeta, PaymentStatus } from "@sct/shared";
+import { BUYBACK_STATUS_LABELS, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@sct/shared";
 import { ApiError } from "../api/http.js";
 import { html, type HtmlValue, type SafeHtml } from "../lib/html.js";
 import { icon } from "../ui/icons.js";
@@ -28,6 +28,9 @@ const ORDER_TONE: Record<OrderStatus, Tone> = {
   cancelled: "muted"
 };
 export const orderPill = (s: OrderStatus) => pill(ORDER_STATUS_LABELS[s], ORDER_TONE[s]);
+
+const PAYMENT_TONE: Record<PaymentStatus, Tone> = { unpaid: "muted", paid: "green", failed: "red" };
+export const paymentPill = (s: PaymentStatus) => pill(PAYMENT_STATUS_LABELS[s], PAYMENT_TONE[s]);
 
 const BUYBACK_TONE: Record<BuybackStatus, Tone> = {
   new: "orange",

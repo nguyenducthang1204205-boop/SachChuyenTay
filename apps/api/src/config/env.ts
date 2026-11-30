@@ -51,7 +51,27 @@ const envSchema = z
       .int()
       .min(1)
       .max(24 * 30)
-      .default(12)
+      .default(12),
+
+    /** Phiên đăng nhập của khách hàng (ngày). */
+    CUSTOMER_SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+
+    /**
+     * Cổng VNPay. Thiếu TMN_CODE hoặc HASH_SECRET → không nhận thanh toán VNPay (khách chỉ chọn được COD).
+     * Tài khoản sandbox: https://sandbox.vnpayment.vn/devreg/
+     */
+    VNPAY_TMN_CODE: z.string().trim().optional(),
+    VNPAY_HASH_SECRET: z.string().trim().optional(),
+    VNPAY_PAYMENT_URL: z.url().default("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"),
+    /** Trang web mà VNPay chuyển trình duyệt về sau khi thanh toán. */
+    VNPAY_RETURN_URL: z.url().default("http://localhost:5173/payment-result.html"),
+    /** Thời gian khách có để hoàn tất thanh toán trên trang VNPay (phút). */
+    VNPAY_EXPIRE_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(5)
+      .max(24 * 60)
+      .default(15)
   })
   .transform((env) => {
     const isProd = env.NODE_ENV === "production";

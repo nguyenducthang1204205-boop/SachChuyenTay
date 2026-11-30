@@ -47,16 +47,12 @@
       "indexes": {
         "admin_sessions_user_idx": {
           "name": "admin_sessions_user_idx",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "admin_sessions_expires_idx": {
           "name": "admin_sessions_expires_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -65,12 +61,8 @@
           "name": "admin_sessions_user_id_admin_users_id_fk",
           "tableFrom": "admin_sessions",
           "tableTo": "admin_users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -145,9 +137,7 @@
       "indexes": {
         "admin_users_email_unique": {
           "name": "admin_users_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -417,37 +407,27 @@
       "indexes": {
         "books_sku_unique": {
           "name": "books_sku_unique",
-          "columns": [
-            "sku"
-          ],
+          "columns": ["sku"],
           "isUnique": true
         },
         "books_category_idx": {
           "name": "books_category_idx",
-          "columns": [
-            "category_id"
-          ],
+          "columns": ["category_id"],
           "isUnique": false
         },
         "books_condition_idx": {
           "name": "books_condition_idx",
-          "columns": [
-            "condition_id"
-          ],
+          "columns": ["condition_id"],
           "isUnique": false
         },
         "books_price_idx": {
           "name": "books_price_idx",
-          "columns": [
-            "price"
-          ],
+          "columns": ["price"],
           "isUnique": false
         },
         "books_created_at_idx": {
           "name": "books_created_at_idx",
-          "columns": [
-            "created_at"
-          ],
+          "columns": ["created_at"],
           "isUnique": false
         }
       },
@@ -456,12 +436,8 @@
           "name": "books_category_id_categories_id_fk",
           "tableFrom": "books",
           "tableTo": "categories",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["category_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "cascade"
         },
@@ -469,12 +445,8 @@
           "name": "books_condition_id_book_conditions_id_fk",
           "tableFrom": "books",
           "tableTo": "book_conditions",
-          "columnsFrom": [
-            "condition_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["condition_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -599,16 +571,12 @@
       "indexes": {
         "buyback_requests_reference_unique": {
           "name": "buyback_requests_reference_unique",
-          "columns": [
-            "reference"
-          ],
+          "columns": ["reference"],
           "isUnique": true
         },
         "buyback_requests_status_idx": {
           "name": "buyback_requests_status_idx",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         }
       },
@@ -797,9 +765,7 @@
       "indexes": {
         "newsletter_subscribers_email_unique": {
           "name": "newsletter_subscribers_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -871,9 +837,7 @@
       "indexes": {
         "order_items_order_idx": {
           "name": "order_items_order_idx",
-          "columns": [
-            "order_id"
-          ],
+          "columns": ["order_id"],
           "isUnique": false
         }
       },
@@ -882,12 +846,8 @@
           "name": "order_items_order_id_orders_id_fk",
           "tableFrom": "order_items",
           "tableTo": "orders",
-          "columnsFrom": [
-            "order_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["order_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -895,12 +855,8 @@
           "name": "order_items_book_id_books_id_fk",
           "tableFrom": "order_items",
           "tableTo": "books",
-          "columnsFrom": [
-            "book_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["book_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1073,30 +1029,22 @@
       "indexes": {
         "orders_code_unique": {
           "name": "orders_code_unique",
-          "columns": [
-            "code"
-          ],
+          "columns": ["code"],
           "isUnique": true
         },
         "orders_idempotency_key_unique": {
           "name": "orders_idempotency_key_unique",
-          "columns": [
-            "idempotency_key"
-          ],
+          "columns": ["idempotency_key"],
           "isUnique": true
         },
         "orders_phone_idx": {
           "name": "orders_phone_idx",
-          "columns": [
-            "phone"
-          ],
+          "columns": ["phone"],
           "isUnique": false
         },
         "orders_created_at_idx": {
           "name": "orders_created_at_idx",
-          "columns": [
-            "created_at"
-          ],
+          "columns": ["created_at"],
           "isUnique": false
         }
       },
@@ -1105,12 +1053,8 @@
           "name": "orders_coupon_code_coupons_code_fk",
           "tableFrom": "orders",
           "tableTo": "coupons",
-          "columnsFrom": [
-            "coupon_code"
-          ],
-          "columnsTo": [
-            "code"
-          ],
+          "columnsFrom": ["coupon_code"],
+          "columnsTo": ["code"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }

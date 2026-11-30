@@ -29,3 +29,11 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const actual = await derive(password, Buffer.from(saltB64, "base64url"), { N: +n, r: +r, p: +p }, expected.length);
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
+
+/**
+ * Hash của một mật khẩu giả: khi email không tồn tại vẫn chạy verifyPassword trên nó để thời gian phản hồi
+ * như nhau (không dò được email nào đã đăng ký). Tính lười ở lần dùng đầu: Workers cấm sinh số ngẫu nhiên
+ * ở global scope.
+ */
+let dummyHash: Promise<string> | undefined;
+export const getDummyHash = () => (dummyHash ??= hashPassword("dummy-password-for-timing"));

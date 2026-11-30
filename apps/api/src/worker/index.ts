@@ -11,13 +11,14 @@
  *  - Không migrate/seed lúc khởi động → `wrangler d1 migrations apply` + `npm run cf:setup` (xem README).
  *  - Ảnh: R2 thay vì thư mục trên đĩa; ảnh bìa được cache ở edge (Cache API).
  *  - Rate limit: binding Cloudflare thay vì đếm trong bộ nhớ.
+ *  - Việc định kỳ (huỷ đơn VNPay bỏ dở): Cron Trigger (`triggers.crons` trong wrangler.jsonc) → `scheduled`.
  */
 import { handleAsNodeRequest } from "cloudflare:node";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { createApp } from "../app.js";
 import { loadConfig } from "../config/env.js";
-import { createContainer } from "../container.js";
+import { createContainer, type Container } from "../container.js";
 import { createLogger } from "../core/logger.js";
 import type { Database, DatabaseHandle } from "../db/client.js";
 import * as schema from "../db/schema.js";
@@ -28,7 +29,7 @@ import type { EdgeCache, Env, ExecutionContext } from "./types.js";
 /** Khoá định tuyến nội bộ giữa Worker và server Node ảo — không phải cổng mạng thật. */
 const INTERNAL_PORT = 8080;
 
-let started = false;
+let container: Container | undefined;
 
 function d1Database(env: Env): DatabaseHandle {
   const db = drizzle(env.DB as Parameters<typeof drizzle>[0], { schema }) as unknown as Database;
@@ -41,17 +42,18 @@ function d1Database(env: Env): DatabaseHandle {
   };
 }
 
-/** Dựng app một lần cho mỗi isolate (lần request đầu tiên), vì binding chỉ có trong handler. */
-function ensureStarted(env: Env) {
-  if (started) return;
+/** Dựng app một lần cho mỗi isolate (lần request / lần cron đầu tiên), vì binding chỉ có trong handler. */
+function ensureStarted(env: Env): Container {
+  if (container) return container;
   const config = loadConfig();
   const logger = createLogger(config, { console: true });
-  const container = createContainer(config, d1Database(env), logger, {
+  const created = createContainer(config, d1Database(env), logger, {
     storage: new R2ObjectStorage(env.MEDIA),
     rateLimiter: bindingRateLimiter({ write: env.WRITE_LIMITER, login: env.LOGIN_LIMITER })
   });
-  createApp(container).listen(INTERNAL_PORT);
-  started = true;
+  createApp(created).listen(INTERNAL_PORT);
+  container = created;
+  return created;
 }
 
 function handle(request: Request, env: Env): Promise<Response> {
@@ -75,5 +77,16 @@ export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const isImage = request.method === "GET" && new URL(request.url).pathname.startsWith("/images/");
     return isImage ? handleImage(request, env, ctx) : handle(request, env);
+  },
+
+  /** Cron Trigger: huỷ đơn VNPay bỏ dở và trả sách về kệ. */
+  scheduled(_controller: unknown, env: Env, ctx: ExecutionContext): void {
+    const { services, logger } = ensureStarted(env);
+    ctx.waitUntil(
+      services.checkout
+        .expireAbandonedPayments()
+        .then(() => undefined)
+        .catch((err: unknown) => logger.error({ err }, "Expiring abandoned payments failed"))
+    );
   }
 };

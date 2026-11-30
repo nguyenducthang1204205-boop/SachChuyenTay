@@ -1,5 +1,6 @@
 import type { FieldError } from "@sct/shared";
 import type { z } from "zod";
+import { html, type SafeHtml } from "../lib/html.js";
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 export type FieldRules = Record<string, z.ZodType | undefined>;
@@ -71,4 +72,38 @@ export function openModal(modal: HTMLElement) {
 export function closeModal(modal: HTMLElement) {
   modal.classList.remove("is-open");
   modal.setAttribute("aria-hidden", "true");
+}
+
+export interface FieldOptions {
+  type?: string;
+  value?: string | null;
+  required?: boolean;
+  placeholder?: string;
+  autocomplete?: string;
+  full?: boolean;
+  readonly?: boolean;
+  hint?: string;
+  minlength?: number;
+}
+
+/** Một ô nhập chuẩn (.field) có nhãn và chỗ hiện lỗi — dùng với validateForm/liveValidation ở trên. */
+export function textField(name: string, label: string, o: FieldOptions = {}): SafeHtml {
+  const id = `f-${name}`;
+  return html`<div class="field${o.full ? " full" : ""}">
+    <label for="${id}">${label}${o.required ? html` <span style="color:var(--accent)">*</span>` : null}</label>
+    <input class="input" id="${id}" name="${name}" type="${o.type ?? "text"}" value="${o.value ?? ""}"
+      placeholder="${o.placeholder ?? ""}" autocomplete="${o.autocomplete ?? "on"}"
+      ${o.required ? "required" : ""} ${o.readonly ? "readonly" : ""} ${o.minlength ? html`minlength="${o.minlength}"` : null} />
+    ${o.hint ? html`<span class="hint">${o.hint}</span>` : null}
+    <span class="error">Vui lòng điền thông tin này</span>
+  </div>`;
+}
+
+/** Đọc giá trị các ô có name trong form thành object. */
+export function formValues(form: HTMLFormElement): Record<string, string> {
+  const out: Record<string, string> = {};
+  new FormData(form).forEach((v, k) => {
+    if (typeof v === "string") out[k] = v;
+  });
+  return out;
 }
