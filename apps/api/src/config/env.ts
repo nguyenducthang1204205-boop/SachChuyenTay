@@ -57,12 +57,12 @@ const envSchema = z
     CUSTOMER_SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 
     /**
-     * Cổng VNPay. Thiếu TMN_CODE hoặc HASH_SECRET → không nhận thanh toán VNPay (khách chỉ chọn được COD).
-     * Tài khoản sandbox: https://sandbox.vnpayment.vn/devreg/
+     * Cổng VNPay. Thiếu TMN_CODE hoặc HASH_SECRET → không nhận thanh toán VNPay.
+     * Tài khoản sandbox: https://sandbox.vnpayment.vn/devreg/ (email trả về có TMN_CODE, HASH_SECRET và URL cổng test)
      */
     VNPAY_TMN_CODE: z.string().trim().optional(),
     VNPAY_HASH_SECRET: z.string().trim().optional(),
-    VNPAY_PAYMENT_URL: z.url().default("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"),
+    VNPAY_PAYMENT_URL: z.url().default("https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html"),
     /** Trang web mà VNPay chuyển trình duyệt về sau khi thanh toán. */
     VNPAY_RETURN_URL: z.url().default("http://localhost:5173/payment-result.html"),
     /** Thời gian khách có để hoàn tất thanh toán trên trang VNPay (phút). */
@@ -71,7 +71,25 @@ const envSchema = z
       .int()
       .min(5)
       .max(24 * 60)
-      .default(15)
+      .default(15),
+
+    // Chuyển khoản qua mã VietQR vào tài khoản ngân hàng của cửa hàng. Bật khi có đủ BIN, số tài khoản và tên chủ
+    // tài khoản; quản trị tự xác nhận "Đã nhận tiền" khi thấy tiền về. Trống → không có lựa chọn chuyển khoản.
+    /** Mã BIN 6 số của ngân hàng (NAPAS), ví dụ Vietcombank 970436, MB 970422, Techcombank 970407. */
+    BANK_BIN: z
+      .string()
+      .trim()
+      .regex(/^(\d{6})?$/, "BANK_BIN phải gồm đúng 6 chữ số")
+      .optional(),
+    BANK_ACCOUNT_NO: z
+      .string()
+      .trim()
+      .regex(/^([0-9A-Za-z]{4,19})?$/, "BANK_ACCOUNT_NO chỉ gồm chữ và số (4–19 ký tự)")
+      .optional(),
+    /** Tên chủ tài khoản — tự chuyển thành IN HOA không dấu như trên app ngân hàng. */
+    BANK_ACCOUNT_NAME: z.string().trim().max(50).optional(),
+    /** Tên ngân hàng hiển thị cho khách, ví dụ "Vietcombank". */
+    BANK_NAME: z.string().trim().max(50).optional()
   })
   .transform((env) => {
     const isProd = env.NODE_ENV === "production";

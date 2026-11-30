@@ -2,6 +2,7 @@ import {
   ERROR_CODES,
   ORDER_STATUS_LABELS,
   ORDER_TRANSITIONS,
+  transferContent,
   type AdminOrderDetail,
   type AdminOrderSummary,
   type OrderStatus,
@@ -54,15 +55,22 @@ function toOrderDetail(o: OrderAggregate): AdminOrderDetail {
     })),
     paidAt: o.paidAt?.toISOString() ?? null,
     customerId: o.customerId,
+    transferContent: o.paymentMethod === "bank" ? transferContent(o.code) : null,
+    canConfirmPayment: o.paymentMethod === "bank" && o.paymentStatus !== "paid" && o.status !== "cancelled",
     updatedAt: o.updatedAt.toISOString()
   };
 }
 
 export class OrderAdminService {
+  private readonly now: () => Date;
+
   constructor(
     private readonly orders: OrderRepository,
-    private readonly logger: Logger
-  ) {}
+    private readonly logger: Logger,
+    clock?: () => Date
+  ) {
+    this.now = clock ?? (() => new Date());
+  }
 
   async list(query: {
     q?: string | undefined;
@@ -114,6 +122,26 @@ export class OrderAdminService {
     });
     if (!changed) throw new ConflictError("Đơn hàng vừa được cập nhật ở nơi khác. Hãy tải lại và thử lại.");
     this.logger.info({ orderCode: order.code, from: current, to: next, adminId }, "Order status changed");
+    return this.get(id);
+  }
+
+  /** Quản trị xác nhận đã thấy tiền chuyển khoản về tài khoản (đối chiếu số tiền + nội dung = mã đơn). */
+  async confirmPayment(id: number, adminId: number): Promise<AdminOrderDetail> {
+    const order = await this.orders.findById(id);
+    if (!order) throw new NotFoundError("Không tìm thấy đơn hàng.");
+    if (order.paymentMethod !== "bank") {
+      throw new BusinessRuleError(ERROR_CODES.ORDER_NOT_PAYABLE, "Chỉ xác nhận thủ công được với đơn chuyển khoản.");
+    }
+    if (order.paymentStatus === "paid") return toOrderDetail(order);
+    if (order.status === "cancelled") {
+      throw new BusinessRuleError(
+        ERROR_CODES.ORDER_NOT_PAYABLE,
+        "Đơn đã huỷ — nếu khách vẫn chuyển tiền, hãy hoàn tiền cho khách thay vì xác nhận."
+      );
+    }
+    const changed = await this.orders.confirmTransferPayment(id, this.now());
+    if (!changed) throw new ConflictError("Đơn hàng vừa được cập nhật ở nơi khác. Hãy tải lại và thử lại.");
+    this.logger.info({ orderCode: order.code, amount: order.total, adminId }, "Bank transfer confirmed");
     return this.get(id);
   }
 }

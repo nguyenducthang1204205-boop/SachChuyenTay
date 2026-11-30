@@ -17,6 +17,7 @@ import { byId, param } from "../lib/dom.js";
 import { formatVnd } from "../lib/format.js";
 import { html, mount, type SafeHtml } from "../lib/html.js";
 import { currentCustomer, loginUrl, setCurrentCustomer } from "../services/session.js";
+import { bankTransferPanel, enableCopyButtons } from "../ui/bank-transfer.js";
 import { emptyState, errorState } from "../ui/feedback.js";
 import {
   applyServerErrors,
@@ -67,6 +68,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString("vi-VN", { date
 
 function orderDetail(d: CustomerOrderDetail): SafeHtml {
   return html`<div class="order-card__detail">
+    ${d.bankTransfer ? bankTransferPanel(d.bankTransfer) : null}
     <dl class="order-dl">
       <dt>Người nhận</dt><dd>${d.customerName} · ${d.phone}</dd>
       <dt>Địa chỉ</dt><dd>${d.address}</dd>
@@ -89,6 +91,13 @@ function orderDetail(d: CustomerOrderDetail): SafeHtml {
 function orderCard(o: CustomerOrderSummary): SafeHtml {
   const detail = details.get(o.code);
   const needsPayment = o.canPay;
+  const notice = needsPayment
+    ? o.paymentStatus === "failed"
+      ? "Lần thanh toán trước chưa thành công. Bạn có thể thanh toán lại."
+      : "Đơn đang chờ thanh toán qua VNPay."
+    : o.awaitingTransfer
+      ? "Đơn đang chờ chuyển khoản. Quét mã QR để thanh toán — sách được giữ cho bạn."
+      : null;
   return html`<article class="order-card${o.code === highlight ? " is-highlight" : ""}" id="order-${o.code}">
     <header class="order-card__head">
       <div><strong class="order-card__code">${o.code}</strong><span class="muted">${formatDate(o.createdAt)}</span></div>
@@ -98,17 +107,10 @@ function orderCard(o: CustomerOrderSummary): SafeHtml {
       <span>${o.itemCount} cuốn · ${PAYMENT_METHOD_LABELS[o.paymentMethod]}</span>
       <strong>${formatVnd(o.total)}</strong>
     </div>
-    ${
-      needsPayment
-        ? html`<p class="order-card__notice">${icon("alert")} ${
-            o.paymentStatus === "failed"
-              ? "Lần thanh toán trước chưa thành công. Bạn có thể thanh toán lại."
-              : "Đơn đang chờ thanh toán qua VNPay."
-          }</p>`
-        : null
-    }
+    ${notice ? html`<p class="order-card__notice">${icon("alert")} ${notice}</p>` : null}
     <div class="order-card__actions">
       ${needsPayment ? html`<button class="btn btn--accent btn--sm" type="button" data-pay="${o.code}">${icon("wallet")} Thanh toán ngay</button>` : null}
+      ${o.awaitingTransfer && !detail ? html`<button class="btn btn--accent btn--sm" type="button" data-toggle="${o.code}">${icon("qr")} Xem mã QR chuyển khoản</button>` : null}
       ${o.canCancel ? html`<button class="btn btn--ghost btn--sm" type="button" data-cancel="${o.code}">Huỷ đơn</button>` : null}
       <button class="link-btn" type="button" data-toggle="${o.code}" aria-expanded="${!!detail}" aria-controls="detail-${o.code}">
         ${detail ? "Ẩn chi tiết" : "Xem chi tiết"} ${icon("chevronDown")}
@@ -262,6 +264,7 @@ root.addEventListener("submit", (e) => {
   void saveProfile(e.target as HTMLFormElement);
 });
 liveValidation(root, PROFILE_RULES);
+enableCopyButtons(root);
 
 /* ---------- Khởi động ---------- */
 
@@ -278,7 +281,15 @@ async function init() {
     if (highlight && orders.some((o) => o.code === highlight))
       details.set(highlight, await accountApi.order(highlight));
     render();
-    if (highlight) document.getElementById(`order-${highlight}`)?.scrollIntoView({ block: "center" });
+    if (highlight) document.getElementById(`order-${highlight}`)?.scrollIntoView({ block: "start" });
+    if (param("placed") && highlight) {
+      toast(
+        details.get(highlight)?.bankTransfer
+          ? "Đặt hàng thành công! Quét mã QR để chuyển khoản."
+          : `Đặt hàng thành công — mã đơn ${highlight}.`,
+        { duration: 6000 }
+      );
+    }
   } catch (err) {
     mount(root, errorState(err, ""));
     root.querySelector("[data-retry]")?.addEventListener("click", () => void init());

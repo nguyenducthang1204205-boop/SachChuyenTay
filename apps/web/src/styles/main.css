@@ -894,6 +894,27 @@ ul { margin: 0; padding: 0; list-style: none; }
 .pay-result p { color: var(--ink-2); margin-top: 10px; }
 .pay-result .order-code { display: inline-block; margin-top: 16px; padding: 8px 16px; border-radius: 999px; background: var(--paper); border: 1px dashed var(--line-2); font-weight: 700; letter-spacing: .08em; }
 .pay-result__actions { display: flex; gap: 10px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+/* Chuyển khoản VietQR */
+.transfer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
+.transfer__qr { display: grid; justify-items: center; gap: 6px; }
+.transfer__qr img { width: 200px; height: 200px; image-rendering: pixelated; border-radius: var(--radius-xs); }
+.transfer__title { font-size: 17px; font-weight: 700; }
+.transfer__hint { margin-top: 4px; color: var(--ink-2); font-size: 14px; }
+.transfer__dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; margin: 14px 0 0; font-size: 15px; align-items: center; }
+.transfer__dl dt { color: var(--muted); }
+.transfer__dl dd { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; overflow-wrap: anywhere; }
+.transfer__content { letter-spacing: .06em; color: var(--accent-600); }
+.transfer__note { display: flex; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: var(--radius-xs); background: var(--paper); color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.transfer__note .icon { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.copy-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--paper); color: var(--ink-2); font-size: 12px; font-weight: 600; cursor: pointer; }
+.copy-btn .icon { width: 14px; height: 14px; }
+.copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+.copy-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .transfer { grid-template-columns: 1fr; padding: 16px; }
+  .transfer__qr img { width: min(100%, 240px); height: auto; }
+}
+
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pay-result__icon.is-loading .icon { animation: none; } }
 

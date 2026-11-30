@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@sct/shared": "*",
+    "qrcode-generator": "^2.0.4",
     "zod": "^4.1.0"
   },
   "devDependencies": {

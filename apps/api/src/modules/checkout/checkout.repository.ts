@@ -1,4 +1,4 @@
-import { normalizeText } from "@sct/shared";
+import { normalizeText, transferContent } from "@sct/shared";
 import { and, count, desc, eq, gt, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../../db/client.js";
 import {
@@ -83,11 +83,19 @@ export interface OrderRepository {
    * trong cùng batch. Trả về false nếu đơn đã bị người khác đổi trước — khi đó không có gì thay đổi.
    */
   transitionStatus(id: number, from: string, to: string, options: TransitionOptions): Promise<boolean>;
+  /**
+   * Ghi nhận đã nhận tiền chuyển khoản (quản trị xác nhận). Chỉ áp dụng cho đơn chuyển khoản chưa thanh toán và
+   * chưa huỷ; trả về false nếu đơn không còn thoả điều kiện (ví dụ vừa bị huỷ, hoặc đã xác nhận rồi).
+   */
+  confirmTransferPayment(id: number, at: Date): Promise<boolean>;
 }
 
-/** Nội dung tìm kiếm của đơn: mã, tên (bỏ dấu), số điện thoại (cả dạng chỉ có chữ số). */
+/**
+ * Nội dung tìm kiếm của đơn: mã (cả dạng không dấu "-" — đúng nội dung chuyển khoản trên sao kê), tên (bỏ dấu),
+ * số điện thoại (cả dạng chỉ có chữ số).
+ */
 export const buildOrderSearchText = (o: Pick<OrderRow, "code" | "customerName" | "phone">) =>
-  normalizeText(`${o.code} ${o.customerName} ${o.phone} ${o.phone.replace(/\D/g, "")}`);
+  normalizeText(`${o.code} ${transferContent(o.code)} ${o.customerName} ${o.phone} ${o.phone.replace(/\D/g, "")}`);
 
 /** 6 cột + 1 tham số mã đơn mỗi dòng → 12 dòng/câu lệnh = 84 tham số, dưới giới hạn 100 của D1. */
 const ORDER_ITEMS_PER_INSERT = 12;
@@ -295,6 +303,22 @@ export class DrizzleOrderRepository implements OrderRepository {
         ),
       update
     ]);
+    return updated.length === 1;
+  }
+
+  async confirmTransferPayment(id: number, at: Date) {
+    const updated = await this.db
+      .update(orders)
+      .set({ paymentStatus: "paid", paidAt: at, updatedAt: at })
+      .where(
+        and(
+          eq(orders.id, id),
+          eq(orders.paymentMethod, "bank"),
+          ne(orders.status, "cancelled"),
+          ne(orders.paymentStatus, "paid")
+        )
+      )
+      .returning({ id: orders.id });
     return updated.length === 1;
   }
 }

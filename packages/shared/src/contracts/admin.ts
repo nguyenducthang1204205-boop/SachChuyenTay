@@ -170,6 +170,10 @@ export interface AdminOrderDetail extends AdminOrderSummary {
   paidAt: string | null;
   /** Tài khoản khách đặt đơn (null với đơn cũ đặt trước khi có tài khoản). */
   customerId: number | null;
+  /** Đơn chuyển khoản: nội dung khách ghi khi chuyển, để đối chiếu với sao kê ngân hàng. */
+  transferContent: string | null;
+  /** Quản trị bấm "Đã nhận tiền" được (đơn chuyển khoản chưa thanh toán, chưa huỷ). */
+  canConfirmPayment: boolean;
   updatedAt: string;
 }
 

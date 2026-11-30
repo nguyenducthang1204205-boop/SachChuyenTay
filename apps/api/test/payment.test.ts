@@ -97,7 +97,7 @@ describe("Chữ ký VNPay", () => {
 
 describe("Thanh toán VNPay", () => {
   it("liệt kê phương thức đang mở", async () => {
-    expect((await ctx.http.get(`${API}/payments/methods`).expect(200)).body.data).toEqual(["cod", "vnpay"]);
+    expect((await ctx.http.get(`${API}/payments/methods`).expect(200)).body.data).toEqual(["cod", "bank", "vnpay"]);
   });
 
   it("đặt đơn VNPay → trả URL thanh toán đúng số tiền; đơn chờ thanh toán", async () => {
@@ -278,9 +278,9 @@ describe("Tự huỷ đơn VNPay bỏ dở", () => {
   });
 });
 
-describe("Chưa cấu hình VNPay", () => {
+describe("Chưa cấu hình VNPay / chuyển khoản", () => {
   it("chỉ mở COD; đặt đơn VNPay → 422 PAYMENT_UNAVAILABLE và không trừ kho", async () => {
-    const app = await createTestApp({ VNPAY_TMN_CODE: "", VNPAY_HASH_SECRET: "" });
+    const app = await createTestApp({ VNPAY_TMN_CODE: "", VNPAY_HASH_SECRET: "", BANK_ACCOUNT_NO: "" });
     try {
       expect((await app.http.get(`${API}/payments/methods`)).body.data).toEqual(["cod"]);
       const before = (await app.http.get(`${API}/books/1`)).body.stock;
@@ -291,7 +291,7 @@ describe("Chưa cấu hình VNPay", () => {
       expect(res.body.code).toBe("PAYMENT_UNAVAILABLE");
       expect((await app.http.get(`${API}/books/1`)).body.stock).toBe(before);
     } finally {
-      app.database.close();
+      await app.database.close();
     }
   });
 });

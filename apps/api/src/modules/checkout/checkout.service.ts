@@ -2,6 +2,7 @@ import {
   calculateTotals,
   ERROR_CODES,
   type AppliedCoupon,
+  type BankTransferInfo,
   type CartLineIssue,
   type CartQuote,
   type CartQuoteLine,
@@ -26,7 +27,7 @@ import type { Logger } from "../../core/logger.js";
 import type { OrderRow } from "../../db/schema.js";
 import { toBookSummary } from "../catalog/catalog.mapper.js";
 import type { BookRecord, CatalogRepository } from "../catalog/catalog.repository.js";
-import type { PaymentService } from "../payment/payment.service.js";
+import { awaitingTransfer, type PaymentService } from "../payment/payment.service.js";
 import {
   DuplicateOrderError,
   StockConflictError,
@@ -242,7 +243,10 @@ export class CheckoutService {
     }
   }
 
-  /** Xác nhận đơn; đơn VNPay chưa trả tiền kèm URL thanh toán mới (gửi lại cùng key cũng có URL để trả tiền). */
+  /**
+   * Xác nhận đơn; đơn VNPay chưa trả tiền kèm URL thanh toán mới (gửi lại cùng key cũng có URL để trả tiền),
+   * đơn chuyển khoản kèm thông tin + mã VietQR.
+   */
   private async confirmation(order: OrderAggregate, ctx: OrderContext): Promise<OrderConfirmation> {
     if (order.customerId !== ctx.customer.id) {
       // Idempotency-Key là chuỗi ngẫu nhiên của client; trùng với đơn của người khác thì không trả đơn đó ra.
@@ -250,7 +254,8 @@ export class CheckoutService {
     }
     return {
       ...toConfirmation(order),
-      paymentUrl: isPayable(order) ? await this.deps.payments.createVnpayUrl(order, ctx.clientIp) : null
+      paymentUrl: isPayable(order) ? await this.deps.payments.createVnpayUrl(order, ctx.clientIp) : null,
+      bankTransfer: this.deps.payments.bankTransferFor(order)
     };
   }
 
@@ -269,7 +274,8 @@ export class CheckoutService {
   }
 
   async getCustomerOrder(customerId: number, code: string): Promise<CustomerOrderDetail> {
-    return toCustomerOrderDetail(await this.ownOrder(customerId, code));
+    const order = await this.ownOrder(customerId, code);
+    return toCustomerOrderDetail(order, this.deps.payments.bankTransferFor(order));
   }
 
   /** Khách tự huỷ: chỉ khi đơn còn chờ xác nhận và chưa thanh toán; sách được hoàn kho. */
@@ -336,11 +342,12 @@ function toCustomerOrderSummary(o: OrderListRow): CustomerOrderSummary {
     itemCount: o.itemCount,
     createdAt: o.createdAt.toISOString(),
     canCancel: canCancel(o),
-    canPay: isPayable(o)
+    canPay: isPayable(o),
+    awaitingTransfer: awaitingTransfer(o)
   };
 }
 
-function toCustomerOrderDetail(o: OrderAggregate): CustomerOrderDetail {
+function toCustomerOrderDetail(o: OrderAggregate, bankTransfer: BankTransferInfo | null): CustomerOrderDetail {
   const confirmation = toConfirmation(o);
   return {
     ...toCustomerOrderSummary({ ...o, itemCount: o.items.reduce((s, i) => s + i.quantity, 0) }),
@@ -351,7 +358,8 @@ function toCustomerOrderDetail(o: OrderAggregate): CustomerOrderDetail {
     coupon: confirmation.coupon,
     totals: confirmation.totals,
     items: confirmation.items,
-    paidAt: o.paidAt?.toISOString() ?? null
+    paidAt: o.paidAt?.toISOString() ?? null,
+    bankTransfer
   };
 }
 

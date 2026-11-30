@@ -39,16 +39,27 @@ let idempotencyKey: string | null = null;
 const formData: Record<string, string> = { pay: "cod" };
 /** undefined = đang kiểm tra đăng nhập; null = chưa đăng nhập (đặt hàng bắt buộc đăng nhập). */
 let customer: Customer | null | undefined;
-/** Phương thức server đang mở (VNPay chỉ có khi đã cấu hình cổng). */
+/** Phương thức server đang mở (chuyển khoản / VNPay chỉ có khi đã cấu hình). */
 let methods: CheckoutPaymentMethod[] = ["cod"];
 
 const PAYMENT_OPTIONS: Record<CheckoutPaymentMethod, { title: string; desc: string; icon: IconName }> = {
   cod: { title: "Thanh toán khi nhận sách (COD)", desc: "Kiểm tra sách trước khi trả tiền", icon: "wallet" },
+  bank: {
+    title: "Chuyển khoản ngân hàng (VietQR)",
+    desc: "Quét mã QR bằng app ngân hàng bất kỳ — không mất phí",
+    icon: "qr"
+  },
   vnpay: {
     title: "Thanh toán online qua VNPay",
     desc: "Thẻ ATM, Visa/Mastercard hoặc quét QR ngân hàng",
     icon: "bank"
   }
+};
+
+const PLACE_ORDER_LABEL: Record<CheckoutPaymentMethod, string> = {
+  cod: "Đặt hàng",
+  bank: "Đặt hàng & lấy mã QR",
+  vnpay: "Thanh toán VNPay"
 };
 
 const selectedMethod = (): CheckoutPaymentMethod =>
@@ -220,7 +231,7 @@ function summary(): SafeHtml {
     ${
       customer !== null
         ? html`<button class="btn btn--accent btn--lg btn--block" type="submit" form="checkout-form" id="place-order" ${submitting || !customer ? "disabled" : ""}>
-            ${submitting ? "Đang xử lý…" : `${selectedMethod() === "vnpay" ? "Thanh toán VNPay" : "Đặt hàng"} · ${formatVnd(t.total)}`}
+            ${submitting ? "Đang xử lý…" : `${PLACE_ORDER_LABEL[selectedMethod()]} · ${formatVnd(t.total)}`}
           </button>`
         : html`<a class="btn btn--accent btn--lg btn--block" href="${loginUrl("cart.html")}">Đăng nhập để đặt hàng</a>`
     }
@@ -325,6 +336,13 @@ async function placeOrder(form: HTMLFormElement) {
       return;
     }
 
+    if (order.bankTransfer) {
+      // Đơn chuyển khoản: mã QR nằm ở trang tài khoản (khách mở lại được bất cứ lúc nào cho tới khi trả tiền).
+      cartStore.clear();
+      location.href = `account.html?order=${encodeURIComponent(order.code)}&placed=1`;
+      return;
+    }
+
     showSuccess(
       order.code,
       `Cảm ơn ${givenName(order.customerName)}! Đơn hàng ${formatVnd(order.totals.total)} đã được ghi nhận. ` +
@@ -357,7 +375,11 @@ async function placeOrder(form: HTMLFormElement) {
     idempotencyKey = null;
     switch (err.code) {
       case ERROR_CODES.PAYMENT_UNAVAILABLE:
-        methods = ["cod"];
+        // Phương thức vừa bị tắt → tải lại danh sách đang mở, chọn lại COD.
+        methods = await paymentApi.methods().then(
+          (r) => r.data,
+          () => ["cod" as const]
+        );
         formData.pay = "cod";
         toast(err.message, { type: "warn", duration: 5000 });
         return render();

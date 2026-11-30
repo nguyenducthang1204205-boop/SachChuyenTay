@@ -168,3 +168,5 @@
 .adm-dialog__head h2 .pill { font-family: var(--font-sans); vertical-align: middle; margin-left: 6px; }
 .adm-alert { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 14px; border-radius: var(--radius-xs); background: #f7dcd4; color: var(--danger); font-size: 14px; font-weight: 600; }
 .adm-alert .icon { width: 18px; height: 18px; flex: none; }
+.adm-info { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; padding: 10px 14px; border-radius: var(--radius-xs); background: #e4e9f2; color: #35507a; font-size: 14px; line-height: 1.5; }
+.adm-info .icon { width: 18px; height: 18px; flex: none; margin-top: 2px; }

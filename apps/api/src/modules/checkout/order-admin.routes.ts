@@ -22,5 +22,11 @@ export function orderAdminRoutes(service: OrderAdminService): Router {
     res.json(await service.changeStatus(id, status, currentAdmin(res).id));
   });
 
+  /** "Đã nhận tiền" cho đơn chuyển khoản. */
+  router.post("/orders/:id/confirm-payment", async (req, res) => {
+    const { id } = parseInput(idParamSchema, req.params, "params");
+    res.json(await service.confirmPayment(id, currentAdmin(res).id));
+  });
+
   return router;
 }

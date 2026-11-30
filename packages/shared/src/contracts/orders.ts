@@ -4,11 +4,14 @@ import type { OrderTotals } from "../domain/pricing.js";
 import { cartItemSchema, couponCodeSchema, type AppliedCoupon } from "./cart.js";
 import { optionalEmailSchema, optionalText, personNameSchema, phoneSchema } from "./common.js";
 
-/** Phương thức khách được chọn khi đặt hàng. */
-export const PAYMENT_METHODS = ["cod", "vnpay"] as const;
+/**
+ * Phương thức khách được chọn khi đặt hàng (server chỉ mở những phương thức đã cấu hình):
+ * cod: trả khi nhận sách · bank: chuyển khoản qua mã VietQR, quản trị xác nhận khi nhận tiền · vnpay: cổng VNPay.
+ */
+export const PAYMENT_METHODS = ["cod", "bank", "vnpay"] as const;
 export type CheckoutPaymentMethod = (typeof PAYMENT_METHODS)[number];
-/** Gồm cả phương thức cũ (bank, momo) của các đơn đặt trước khi tích hợp VNPay — chỉ còn để hiển thị. */
-export type PaymentMethod = CheckoutPaymentMethod | "bank" | "momo";
+/** Gồm cả phương thức cũ (momo) của các đơn đặt trước đây — chỉ còn để hiển thị. */
+export type PaymentMethod = CheckoutPaymentMethod | "momo";
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cod: "COD",
@@ -69,7 +72,24 @@ export interface OrderConfirmation {
   createdAt: string;
   /** Đơn VNPay chưa thanh toán: chuyển trình duyệt tới đây để trả tiền. */
   paymentUrl?: string | null;
+  /** Đơn chuyển khoản chưa thanh toán: thông tin để khách quét mã VietQR. */
+  bankTransfer?: BankTransferInfo | null;
 }
+
+/** Thông tin chuyển khoản cho một đơn: hiển thị kèm mã VietQR (đã điền sẵn số tiền và nội dung). */
+export interface BankTransferInfo {
+  bankName: string;
+  accountNo: string;
+  accountName: string;
+  amount: number;
+  /** Nội dung chuyển khoản = mã đơn bỏ dấu "-" (ngân hàng hay lược bỏ ký tự đặc biệt). */
+  content: string;
+  /** Chuỗi VietQR (chuẩn EMVCo/NAPAS) để vẽ thành mã QR. */
+  qrPayload: string;
+}
+
+/** Nội dung chuyển khoản của một đơn — server và giao diện quản trị dùng chung để đối chiếu. */
+export const transferContent = (orderCode: string) => orderCode.replace(/-/g, "");
 
 /** Header dùng để chống tạo trùng đơn khi người dùng bấm nhiều lần / mạng chập chờn. */
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
@@ -88,6 +108,8 @@ export interface CustomerOrderSummary {
   canCancel: boolean;
   /** Đơn VNPay còn chờ thanh toán → hiện nút "Thanh toán ngay". */
   canPay: boolean;
+  /** Đơn chuyển khoản còn chờ tiền về → hiện mã QR. */
+  awaitingTransfer: boolean;
 }
 
 export interface CustomerOrderDetail extends CustomerOrderSummary {
@@ -99,6 +121,8 @@ export interface CustomerOrderDetail extends CustomerOrderSummary {
   totals: Omit<OrderTotals, "freeShippingRemaining" | "freeShippingThreshold">;
   items: OrderLine[];
   paidAt: string | null;
+  /** Có khi đơn đang chờ chuyển khoản. */
+  bankTransfer: BankTransferInfo | null;
 }
 
 export const orderCodeParamSchema = z.object({

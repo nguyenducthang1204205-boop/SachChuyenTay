@@ -63,7 +63,9 @@ export const adminApi = {
       call<Paginated<AdminOrderSummary>>("/orders", { query, signal }),
     get: (id: number) => call<AdminOrderDetail>(`/orders/${id}`),
     setStatus: (id: number, status: OrderStatus) =>
-      call<AdminOrderDetail>(`/orders/${id}/status`, { method: "PATCH", body: { status } })
+      call<AdminOrderDetail>(`/orders/${id}/status`, { method: "PATCH", body: { status } }),
+    /** "Đã nhận tiền" cho đơn chuyển khoản. */
+    confirmPayment: (id: number) => call<AdminOrderDetail>(`/orders/${id}/confirm-payment`, { method: "POST" })
   },
   uploads: {
     /** Gửi ảnh bìa (đã nén) dạng nhị phân → trả về URL dùng cho cover.imageUrl. */

@@ -23,6 +23,7 @@ import { DrizzleNewsletterRepository } from "./modules/newsletter/newsletter.rep
 import { NewsletterService } from "./modules/newsletter/newsletter.service.js";
 import { DrizzlePaymentRepository } from "./modules/payment/payment.repository.js";
 import { PaymentService } from "./modules/payment/payment.service.js";
+import { asciiTransferText, type BankAccountConfig } from "./modules/payment/vietqr.js";
 import type { VnpayConfig } from "./modules/payment/vnpay.js";
 
 const ABANDONED_PAYMENT_GRACE_MINUTES = 15;
@@ -36,6 +37,17 @@ function vnpayConfig(config: AppConfig): VnpayConfig | null {
     paymentUrl: config.VNPAY_PAYMENT_URL,
     returnUrl: config.VNPAY_RETURN_URL,
     expireMinutes: config.VNPAY_EXPIRE_MINUTES
+  };
+}
+
+/** Chuyển khoản VietQR chỉ bật khi có đủ BIN ngân hàng, số tài khoản và tên chủ tài khoản. */
+function bankConfig(config: AppConfig): BankAccountConfig | null {
+  if (!config.BANK_BIN || !config.BANK_ACCOUNT_NO || !config.BANK_ACCOUNT_NAME) return null;
+  return {
+    bin: config.BANK_BIN,
+    accountNo: config.BANK_ACCOUNT_NO,
+    accountName: asciiTransferText(config.BANK_ACCOUNT_NAME).toUpperCase(),
+    bankName: config.BANK_NAME || `Ngân hàng (BIN ${config.BANK_BIN})`
   };
 }
 
@@ -64,7 +76,12 @@ export function createContainer(
   };
   const buybackRepo = new DrizzleBuybackRepository(db);
   const media = new MediaService(options.storage, logger);
-  const payments = new PaymentService(new DrizzlePaymentRepository(db), vnpayConfig(config), logger);
+  const payments = new PaymentService(
+    new DrizzlePaymentRepository(db),
+    vnpayConfig(config),
+    bankConfig(config),
+    logger
+  );
   const rateLimiter: RateLimiterFactory = config.isTest
     ? () => noRateLimit
     : (options.rateLimiter ?? memoryRateLimiter);

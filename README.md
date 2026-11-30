@@ -76,11 +76,24 @@ Trình duyệt ──► Cloudflare ──┬─ /api/*, /health/*, /images/* �
 - Log xem ở Cloudflare Dashboard → Workers → `sachchuyentay` → Logs (đã bật `observability`).
 - Gắn tên miền riêng: Dashboard → Worker → Settings → Domains & Routes.
 
+## Chuyển khoản VietQR
+
+Khách chọn **Chuyển khoản ngân hàng (VietQR)** → đơn được tạo (giữ sách) và trang Tài khoản hiện mã QR đã điền sẵn số tài khoản, số tiền và nội dung = mã đơn bỏ dấu "-" (ví dụ `SCT261201ABC234`). Quét bằng app ngân hàng nào cũng được, tiền về thẳng tài khoản của cửa hàng, không mất phí.
+
+1. Cấu hình (thiếu một trong ba biến đầu thì không có lựa chọn chuyển khoản):
+   - `BANK_BIN`: mã 6 số NAPAS của ngân hàng (Vietcombank 970436, VietinBank 970415, BIDV 970418, Agribank 970405, Techcombank 970407, MB 970422, ACB 970416, VPBank 970432, TPBank 970423, Sacombank 970403).
+   - `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME` (tự đổi thành IN HOA không dấu), `BANK_NAME` (tên hiển thị).
+   - Dev: thêm vào `apps/api/.env`. Cloudflare: `npx wrangler secret put BANK_BIN` (và ba biến còn lại) — dùng secret để số tài khoản không nằm trong repo.
+2. Thấy tiền về: Admin → Đơn hàng → mở đơn (tìm được bằng chính nội dung chuyển khoản) → **Đã nhận tiền**. Đơn chuyển sang "Đã thanh toán"; xác nhận đơn và giao như thường.
+3. Đơn chuyển khoản chưa trả tiền **không** tự huỷ; khách tự huỷ được khi đơn còn chờ xác nhận, quản trị huỷ được bất cứ lúc nào (sách trả về kệ).
+
+Mã QR do server tạo theo chuẩn EMVCo/NAPAS (`modules/payment/vietqr.ts`) và trình duyệt vẽ bằng `qrcode-generator` — không gửi thông tin đơn cho dịch vụ bên ngoài.
+
 ## Thanh toán VNPay
 
 1. Đăng ký tài khoản sandbox tại https://sandbox.vnpayment.vn/devreg/ để nhận `vnp_TmnCode` và `vnp_HashSecret`.
 2. Dev: thêm vào `apps/api/.env` — `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` (mặc định `VNPAY_RETURN_URL=http://localhost:5173/payment-result.html`). Thiếu hai biến này thì chỉ có COD.
-3. Cloudflare: `npx wrangler secret put VNPAY_TMN_CODE`, `npx wrangler secret put VNPAY_HASH_SECRET`, và đặt `VNPAY_RETURN_URL` = `https://<domain>/payment-result.html` trong `vars` của `wrangler.jsonc`.
+3. Cloudflare: `npx wrangler secret put VNPAY_TMN_CODE`, `npx wrangler secret put VNPAY_HASH_SECRET`, và đặt `VNPAY_RETURN_URL` = `https://<domain>/payment-result` trong `vars` của `wrangler.jsonc` (site thật đã cấu hình sẵn). Cổng sandbox: `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (mặc định).
 4. Khai báo **IPN URL** `https://<domain>/api/v1/payments/vnpay/ipn` trong trang quản lý merchant của VNPay. Ở localhost VNPay không gọi được IPN — trang kết quả (Return URL) cũng ghi nhận kết quả sau khi kiểm chữ ký, nên dev vẫn chạy đủ luồng.
 5. Thẻ test sandbox: ngân hàng NCB, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
 
@@ -114,7 +127,7 @@ Tiền tố `/api/v1`. Lỗi luôn trả về dạng [RFC 9457 Problem Details](
 
 **Thanh toán**: `GET /payments/methods`, `GET /payments/vnpay/ipn` (VNPay gọi server→server), `GET /payments/vnpay/return` (trang `payment-result.html` gửi lại query VNPay để server kiểm chữ ký).
 
-**API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
+**API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `POST /admin/orders/:id/confirm-payment` (đã nhận tiền chuyển khoản), `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
 
 Mã giảm giá mẫu: `CHUYENTAY10` (10%), `DOCXANH` (15%).
 

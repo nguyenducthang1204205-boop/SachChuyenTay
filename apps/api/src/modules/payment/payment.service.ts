@@ -1,6 +1,8 @@
 import {
   ERROR_CODES,
   PAYMENT_METHODS,
+  transferContent,
+  type BankTransferInfo,
   type CheckoutPaymentMethod,
   type PaymentReturnResult,
   type PaymentStatus
@@ -10,6 +12,7 @@ import { compactReference } from "../../core/ids.js";
 import type { Logger } from "../../core/logger.js";
 import type { OrderRow } from "../../db/schema.js";
 import type { PaymentRepository } from "./payment.repository.js";
+import { buildVietQrPayload, type BankAccountConfig } from "./vietqr.js";
 import { buildPaymentUrl, normalizeIp, verifyVnpayResult, vnpayMessage, type VnpayConfig } from "./vnpay.js";
 
 /** Kết quả xử lý dữ liệu cổng gửi về — tầng HTTP ánh xạ sang phản hồi IPN hoặc trang kết quả. */
@@ -27,6 +30,13 @@ export type VnpayOutcome =
       message: string;
     };
 
+/** Phương thức chỉ mở khi đã cấu hình — thông báo khi khách chọn phải phương thức đang tắt. */
+const UNAVAILABLE_MESSAGE: Record<CheckoutPaymentMethod, string> = {
+  cod: "Thanh toán khi nhận hàng đang tạm ngưng.",
+  bank: "Chuyển khoản đang tạm ngưng. Vui lòng chọn phương thức khác.",
+  vnpay: "Thanh toán VNPay đang tạm ngưng. Vui lòng chọn phương thức khác."
+};
+
 /** Bỏ dấu tiếng Việt + ký tự đặc biệt cho nội dung thanh toán gửi VNPay. */
 const asciiInfo = (s: string) =>
   s
@@ -39,7 +49,9 @@ const asciiInfo = (s: string) =>
     .trim();
 
 /**
- * Thanh toán online qua VNPay.
+ * Thanh toán: VNPay (tự động) và chuyển khoản VietQR (quản trị xác nhận khi thấy tiền về).
+ *
+ * VNPay:
  *  - Mỗi lần khách bấm thanh toán = một bản ghi `payments` với mã giao dịch (vnp_TxnRef) riêng.
  *  - Kết quả CHỈ được tin khi chữ ký HMAC hợp lệ và số tiền khớp với lần thanh toán đã lưu.
  *  - Cả IPN (server→server) lẫn Return URL (trình duyệt) đều ghi nhận kết quả; ghi một lần nhờ điều kiện
@@ -52,6 +64,7 @@ export class PaymentService {
   constructor(
     private readonly repo: PaymentRepository,
     private readonly vnpay: VnpayConfig | null,
+    private readonly bank: BankAccountConfig | null,
     private readonly logger: Logger,
     clock?: () => Date
   ) {
@@ -62,18 +75,35 @@ export class PaymentService {
     return this.vnpay !== null;
   }
 
-  /** Phương thức khách được chọn lúc này (VNPay chỉ có khi đã cấu hình). */
+  /** Phương thức khách được chọn lúc này (VNPay và chuyển khoản chỉ có khi đã cấu hình). */
   availableMethods(): CheckoutPaymentMethod[] {
-    return PAYMENT_METHODS.filter((m) => m !== "vnpay" || this.vnpayEnabled);
+    return PAYMENT_METHODS.filter((m) =>
+      m === "vnpay" ? this.vnpayEnabled : m === "bank" ? this.bank !== null : true
+    );
   }
 
   assertMethodAvailable(method: CheckoutPaymentMethod) {
     if (!this.availableMethods().includes(method)) {
-      throw new BusinessRuleError(
-        ERROR_CODES.PAYMENT_UNAVAILABLE,
-        "Thanh toán VNPay đang tạm ngưng. Vui lòng chọn thanh toán khi nhận hàng."
-      );
+      throw new BusinessRuleError(ERROR_CODES.PAYMENT_UNAVAILABLE, UNAVAILABLE_MESSAGE[method]);
     }
+  }
+
+  /**
+   * Thông tin chuyển khoản + mã VietQR cho đơn chuyển khoản còn chờ tiền. null nếu đơn không cần chuyển khoản nữa
+   * (đã trả, đã huỷ/đã xác nhận) hoặc cửa hàng đã tắt chuyển khoản.
+   */
+  bankTransferFor(order: Pick<OrderRow, "code" | "total" | "paymentMethod" | "status" | "paymentStatus">) {
+    if (!this.bank || !awaitingTransfer(order)) return null;
+    const content = transferContent(order.code);
+    const info: BankTransferInfo = {
+      bankName: this.bank.bankName,
+      accountNo: this.bank.accountNo,
+      accountName: this.bank.accountName,
+      amount: order.total,
+      content,
+      qrPayload: buildVietQrPayload(this.bank, order.total, content)
+    };
+    return info;
   }
 
   /** Tạo một lần thanh toán mới cho đơn và trả về URL chuyển hướng sang VNPay. */
@@ -194,3 +224,7 @@ export class PaymentService {
     }
   }
 }
+
+/** Đơn chuyển khoản đang chờ tiền về: còn "chờ xác nhận" và chưa thanh toán. */
+export const awaitingTransfer = (o: Pick<OrderRow, "paymentMethod" | "status" | "paymentStatus">) =>
+  o.paymentMethod === "bank" && o.status === "pending" && o.paymentStatus !== "paid";

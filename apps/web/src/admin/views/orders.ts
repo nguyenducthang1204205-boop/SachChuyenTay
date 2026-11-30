@@ -45,7 +45,15 @@ function detailView(o: AdminOrderDetail) {
     <div class="adm-dialog__body">
       ${
         o.status === "cancelled" && o.paymentStatus === "paid"
-          ? html`<p class="adm-alert">${icon("alert")} Đơn đã huỷ nhưng khách đã thanh toán online — cần hoàn tiền cho khách qua VNPay.</p>`
+          ? html`<p class="adm-alert">${icon("alert")} Đơn đã huỷ nhưng khách đã thanh toán — cần hoàn tiền cho khách${
+              o.paymentMethod === "vnpay" ? " qua VNPay" : " (chuyển khoản lại)"
+            }.</p>`
+          : null
+      }
+      ${
+        o.canConfirmPayment
+          ? html`<p class="adm-info">${icon("info")} Đơn chuyển khoản đang chờ tiền. Mở app ngân hàng, tìm giao dịch
+              <strong>${formatVnd(o.totals.total)}</strong> có nội dung <strong>${o.transferContent}</strong> rồi bấm “Đã nhận tiền”.</p>`
           : null
       }
       <dl class="adm-dl">
@@ -57,6 +65,7 @@ function detailView(o: AdminOrderDetail) {
         <dt>Thanh toán</dt><dd>${PAYMENT_METHOD_LABELS[o.paymentMethod]} ${paymentPill(o.paymentStatus)}${
           o.paidAt ? html` <span class="adm-help">· lúc ${formatDate(o.paidAt)}</span>` : null
         }</dd>
+        ${o.transferContent ? html`<dt>Nội dung CK</dt><dd><strong>${o.transferContent}</strong></dd>` : null}
         ${o.customerId === null ? html`<dt>Tài khoản</dt><dd class="adm-help">Đơn khách vãng lai (trước khi có tài khoản)</dd>` : null}
         <dt>Đặt lúc</dt><dd>${formatDate(o.createdAt)} <span class="adm-help">· cập nhật ${formatDate(o.updatedAt)}</span></dd>
       </dl>
@@ -72,6 +81,7 @@ function detailView(o: AdminOrderDetail) {
       </div>
     </div>
     <div class="adm-dialog__foot">
+      ${o.canConfirmPayment ? html`<button class="btn btn--sm" type="button" data-confirm-payment>${icon("check")} Đã nhận tiền</button>` : null}
       ${
         next.length
           ? next.map(
@@ -136,6 +146,8 @@ export async function ordersView(root: HTMLElement) {
     }
     const dialog = openDialog(detailView(order));
     dialog.addEventListener("click", async (e) => {
+      const payBtn = (e.target as Element).closest<HTMLButtonElement>("[data-confirm-payment]");
+      if (payBtn) return void confirmPayment(payBtn);
       const btn = (e.target as Element).closest<HTMLButtonElement>("[data-status]");
       if (!btn) return;
       const next = btn.dataset.status as OrderStatus;
@@ -160,6 +172,26 @@ export async function ordersView(root: HTMLElement) {
         toastError(err);
       }
     });
+
+    async function confirmPayment(btn: HTMLButtonElement) {
+      const ok = await confirmDialog({
+        title: `Đã nhận tiền đơn ${order.code}?`,
+        message: `Chỉ xác nhận khi tài khoản đã nhận ${formatVnd(order.totals.total)} với nội dung ${order.transferContent}. Khách sẽ thấy đơn “Đã thanh toán”.`,
+        confirmText: "Đã nhận tiền"
+      });
+      if (!ok) return;
+      btn.disabled = true;
+      try {
+        order = await adminApi.orders.confirmPayment(order.id);
+        toast(`Đơn ${order.code}: đã nhận tiền`);
+        dialog.innerHTML = detailView(order).value;
+        notifyDataChanged();
+        void load();
+      } catch (err) {
+        btn.disabled = false;
+        toastError(err);
+      }
+    }
   }
 
   const reloadDebounced = debounce(() => {
