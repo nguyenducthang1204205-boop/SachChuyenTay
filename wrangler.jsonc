@@ -56,5 +56,16 @@
   // Việc định kỳ: huỷ đơn VNPay bỏ dở (quá hạn thanh toán) để trả sách về kệ — handler `scheduled` trong worker.
   "triggers": { "crons": ["*/10 * * * *"] },
 
+  // Bản xem thử (Preview) mà Workers Builds tạo cho các nhánh khác `main` (`wrangler preview`).
+  // Cố ý KHÔNG khai báo D1/R2: bản xem thử của nhánh chưa merge không được đụng vào dữ liệu thật.
+  // Vì vậy Preview chỉ xem được giao diện; các lệnh /api/* sẽ lỗi. Cron không chạy trên Preview.
+  "previews": {
+    "vars": { "NODE_ENV": "production", "LOG_LEVEL": "info", "CORS_ORIGINS": "" },
+    "ratelimits": [
+      { "name": "WRITE_LIMITER", "namespace_id": "2101", "simple": { "limit": 20, "period": 60 } },
+      { "name": "LOGIN_LIMITER", "namespace_id": "2102", "simple": { "limit": 10, "period": 60 } }
+    ]
+  },
+
   "observability": { "enabled": true }
 }
