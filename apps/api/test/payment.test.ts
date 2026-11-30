@@ -291,7 +291,7 @@ describe("Chưa cấu hình VNPay", () => {
       expect(res.body.code).toBe("PAYMENT_UNAVAILABLE");
       expect((await app.http.get(`${API}/books/1`)).body.stock).toBe(before);
     } finally {
-      app.database.close();
+      await app.database.close();
     }
   });
 });

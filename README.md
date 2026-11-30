@@ -80,7 +80,7 @@ Trình duyệt ──► Cloudflare ──┬─ /api/*, /health/*, /images/* �
 
 1. Đăng ký tài khoản sandbox tại https://sandbox.vnpayment.vn/devreg/ để nhận `vnp_TmnCode` và `vnp_HashSecret`.
 2. Dev: thêm vào `apps/api/.env` — `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` (mặc định `VNPAY_RETURN_URL=http://localhost:5173/payment-result.html`). Thiếu hai biến này thì chỉ có COD.
-3. Cloudflare: `npx wrangler secret put VNPAY_TMN_CODE`, `npx wrangler secret put VNPAY_HASH_SECRET`, và đặt `VNPAY_RETURN_URL` = `https://<domain>/payment-result.html` trong `vars` của `wrangler.jsonc`.
+3. Cloudflare: `npx wrangler secret put VNPAY_TMN_CODE`, `npx wrangler secret put VNPAY_HASH_SECRET`, và đặt `VNPAY_RETURN_URL` = `https://<domain>/payment-result` trong `vars` của `wrangler.jsonc` (site thật đã cấu hình sẵn; secret không nằm trong git).
 4. Khai báo **IPN URL** `https://<domain>/api/v1/payments/vnpay/ipn` trong trang quản lý merchant của VNPay. Ở localhost VNPay không gọi được IPN — trang kết quả (Return URL) cũng ghi nhận kết quả sau khi kiểm chữ ký, nên dev vẫn chạy đủ luồng.
 5. Thẻ test sandbox: ngân hàng NCB, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
 

@@ -58,11 +58,11 @@ const envSchema = z
 
     /**
      * Cổng VNPay. Thiếu TMN_CODE hoặc HASH_SECRET → không nhận thanh toán VNPay (khách chỉ chọn được COD).
-     * Tài khoản sandbox: https://sandbox.vnpayment.vn/devreg/
+     * Tài khoản sandbox: https://sandbox.vnpayment.vn/devreg/ (email trả về có TMN_CODE, HASH_SECRET và URL cổng test)
      */
     VNPAY_TMN_CODE: z.string().trim().optional(),
     VNPAY_HASH_SECRET: z.string().trim().optional(),
-    VNPAY_PAYMENT_URL: z.url().default("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"),
+    VNPAY_PAYMENT_URL: z.url().default("https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html"),
     /** Trang web mà VNPay chuyển trình duyệt về sau khi thanh toán. */
     VNPAY_RETURN_URL: z.url().default("http://localhost:5173/payment-result.html"),
     /** Thời gian khách có để hoàn tất thanh toán trên trang VNPay (phút). */
