@@ -297,6 +297,15 @@ export const adminSessions = sqliteTable(
   (t) => [index("admin_sessions_user_idx").on(t.userId), index("admin_sessions_expires_idx").on(t.expiresAt)]
 );
 
+/* ---------- Cài đặt cửa hàng ---------- */
+
+/** Cấu hình quản trị chỉnh được (key → JSON). Thiếu key thì dùng giá trị mặc định trong code. */
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull()
+});
+
 /* ---------- Row types ---------- */
 
 export type CategoryRow = typeof categories.$inferSelect;

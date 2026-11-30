@@ -224,3 +224,23 @@ export interface DashboardStats {
   newsletter: { subscribers: number };
   recentOrders: AdminOrderSummary[];
 }
+
+/* ---------- Cài đặt cửa hàng ---------- */
+
+const MAX_MONEY = 100_000_000;
+
+/** Quản trị chỉnh phí giao hàng (PUT /admin/settings/shipping). Trả về ShippingSettings. */
+export const shippingSettingsSchema = z.object({
+  shippingFee: z
+    .number("Vui lòng nhập phí giao hàng")
+    .int("Phí giao hàng phải là số nguyên (đồng)")
+    .min(0, "Phí giao hàng không được âm")
+    .max(MAX_MONEY, "Phí giao hàng quá lớn"),
+  freeShippingThreshold: z
+    .number("Ngưỡng miễn phí phải là số")
+    .int("Ngưỡng miễn phí phải là số nguyên (đồng)")
+    .min(0, "Ngưỡng miễn phí không được âm")
+    .max(MAX_MONEY, "Ngưỡng miễn phí quá lớn")
+    .nullable()
+});
+export type ShippingSettingsInput = z.input<typeof shippingSettingsSchema>;

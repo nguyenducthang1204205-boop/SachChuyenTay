@@ -1,8 +1,7 @@
-import { FREE_SHIPPING_THRESHOLD } from "@sct/shared";
 import { param } from "../lib/dom.js";
-import { formatVnd } from "../lib/format.js";
 import { html, mount, type SafeHtml } from "../lib/html.js";
 import { catalogService } from "../services/catalog.service.js";
+import { shippingPolicyText } from "../stores/shipping.store.js";
 import { icon } from "../ui/icons.js";
 
 /** Header, menu di động, khung giỏ trượt và footer — dùng chung cho mọi trang. */
@@ -43,7 +42,7 @@ function headerHtml(page: string | undefined): SafeHtml {
 
   return html`
     <div class="topbar"><div class="container">
-      <p class="topbar__msg">${icon("truck")}<span>Miễn phí giao hàng cho đơn từ <strong>${formatVnd(FREE_SHIPPING_THRESHOLD)}</strong> · Đổi trả trong 7 ngày</span></p>
+      <p class="topbar__msg">${icon("truck")}<span><span data-shipping-policy>${shippingPolicyText()}</span> · Đổi trả trong 7 ngày</span></p>
       <div class="topbar__links"><a href="sell.html">Ký gửi sách</a><a href="tel:${CONTACT.hotlineTel}">Hotline: ${CONTACT.hotline}</a></div>
     </div></div>
     <header class="site-header" id="header"><div class="container">

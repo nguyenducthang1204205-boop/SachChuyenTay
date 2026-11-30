@@ -1,6 +1,7 @@
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, type BookDetail, type Condition } from "@sct/shared";
+import { type BookDetail, type Condition } from "@sct/shared";
 import { ApiError } from "../api/http.js";
 import { initAppShell } from "../layout/app-shell.js";
+import { shippingDetailText } from "../stores/shipping.store.js";
 import { byId, param, setMetaDescription } from "../lib/dom.js";
 import { formatVnd } from "../lib/format.js";
 import { html, mount, type SafeHtml } from "../lib/html.js";
@@ -116,7 +117,7 @@ function productView(b: BookDetail, conditions: Condition[]): SafeHtml {
           </div>
           <div class="ptabs__panel" role="tabpanel" id="tab-ship" aria-labelledby="t-ship" hidden>
             <ul>
-              <li>${icon("truck")}<span>Giao hàng toàn quốc 2–4 ngày. Miễn phí cho đơn từ ${formatVnd(FREE_SHIPPING_THRESHOLD)}, còn lại phí đồng giá ${formatVnd(SHIPPING_FEE)}.</span></li>
+              <li>${icon("truck")}<span data-shipping-detail>${shippingDetailText()}</span></li>
               <li>${icon("refresh")}<span>Đổi trả trong 7 ngày nếu sách không đúng mô tả tình trạng — hoàn tiền 100%, miễn phí vận chuyển.</span></li>
               <li>${icon("package")}<span>Sách được vệ sinh, bọc giấy kraft và chèn chống sốc trước khi gửi.</span></li>
             </ul>

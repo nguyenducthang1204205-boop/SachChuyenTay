@@ -13,10 +13,11 @@ import { buybackView } from "./views/buyback.js";
 import { categoriesView } from "./views/categories.js";
 import { dashboardView } from "./views/dashboard.js";
 import { ordersView } from "./views/orders.js";
+import { settingsView } from "./views/settings.js";
 
 /**
  * Ứng dụng quản trị (SPA nhỏ, định tuyến bằng hash): #/ · #/books · #/books/new · #/books/:id
- * · #/categories · #/orders · #/buyback. Mỗi view nhận một phần tử gốc mới → sự kiện không rò rỉ giữa các màn.
+ * · #/categories · #/orders · #/buyback · #/settings. Mỗi view nhận một phần tử gốc mới → sự kiện không rò rỉ giữa các màn.
  */
 
 export type View = (root: HTMLElement, params: string[]) => void | Promise<void>;
@@ -28,7 +29,8 @@ const ROUTES: Array<{ pattern: RegExp; view: View; nav: string }> = [
   { pattern: /^\/books\/(\d+)$/, view: bookFormView, nav: "/books" },
   { pattern: /^\/categories$/, view: categoriesView, nav: "/categories" },
   { pattern: /^\/orders$/, view: ordersView, nav: "/orders" },
-  { pattern: /^\/buyback$/, view: buybackView, nav: "/buyback" }
+  { pattern: /^\/buyback$/, view: buybackView, nav: "/buyback" },
+  { pattern: /^\/settings$/, view: settingsView, nav: "/settings" }
 ];
 
 const NAV: Array<{ path: string; label: string; icon: IconName; badge?: string }> = [
@@ -36,7 +38,8 @@ const NAV: Array<{ path: string; label: string; icon: IconName; badge?: string }
   { path: "/books", label: "Sách", icon: "book" },
   { path: "/categories", label: "Thể loại", icon: "tag" },
   { path: "/orders", label: "Đơn hàng", icon: "package", badge: "orders" },
-  { path: "/buyback", label: "Thu mua", icon: "recycle", badge: "buyback" }
+  { path: "/buyback", label: "Thu mua", icon: "recycle", badge: "buyback" },
+  { path: "/settings", label: "Cài đặt", icon: "truck" }
 ];
 
 const root = byId("admin-root");

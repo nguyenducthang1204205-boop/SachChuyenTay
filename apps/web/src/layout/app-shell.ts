@@ -1,6 +1,7 @@
 import { html } from "../lib/html.js";
 import { catalogService } from "../services/catalog.service.js";
 import { cartStore, type AddResult } from "../stores/cart.store.js";
+import { shippingDetailText, shippingPolicyText, shippingStore } from "../stores/shipping.store.js";
 import { wishlistStore } from "../stores/wishlist.store.js";
 import { hydrateIcons } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
@@ -140,6 +141,13 @@ export function initAppShell(): void {
     renderCartDrawer();
   });
   wishlistStore.subscribe(() => updateCounts(false));
+  // Quản trị vừa đổi phí giao hàng → cập nhật các câu mô tả và giỏ trượt.
+  shippingStore.subscribe(() => {
+    document.querySelectorAll("[data-shipping-policy]").forEach((el) => (el.textContent = shippingPolicyText()));
+    document.querySelectorAll("[data-shipping-detail]").forEach((el) => (el.textContent = shippingDetailText()));
+    renderCartDrawer();
+  });
+  void shippingStore.load();
 
   const header = $("header");
   if (header) {

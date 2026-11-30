@@ -170,3 +170,13 @@
 .adm-alert .icon { width: 18px; height: 18px; flex: none; }
 .adm-info { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; padding: 10px 14px; border-radius: var(--radius-xs); background: #e4e9f2; color: #35507a; font-size: 14px; line-height: 1.5; }
 .adm-info .icon { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+
+/* Cài đặt */
+.adm-settings { max-width: 640px; }
+.adm-settings h2 { display: flex; align-items: center; gap: 10px; }
+.adm-settings h2 .icon { width: 22px; height: 22px; }
+.adm-settings__form { display: grid; gap: 16px; }
+.adm-check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.adm-check input { width: 18px; height: 18px; accent-color: var(--primary); }
+.adm-settings__preview ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.adm-settings__preview li { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--paper, #f6efe3); font-size: 14px; }

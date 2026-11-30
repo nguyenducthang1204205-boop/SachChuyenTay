@@ -3,10 +3,13 @@
  * để FE (hiển thị) và BE (tính toán chính thức) luôn khớp nhau.
  */
 
-/** Đơn từ mức này (tính trên tạm tính, trước giảm giá) được miễn phí giao hàng. */
+/**
+ * Mặc định khi quản trị chưa chỉnh (Admin → Cài đặt). Giá trị thật lấy từ `GET /settings/shipping`.
+ * Đơn từ mức này (tính trên tạm tính, trước giảm giá) được miễn phí giao hàng.
+ */
 export const FREE_SHIPPING_THRESHOLD = 300_000;
 
-/** Phí giao hàng đồng giá khi chưa đạt ngưỡng miễn phí. */
+/** Phí giao hàng đồng giá mặc định khi chưa đạt ngưỡng miễn phí. */
 export const SHIPPING_FEE = 25_000;
 
 /** Số lượng tối đa cho một dòng sản phẩm trong giỏ. */

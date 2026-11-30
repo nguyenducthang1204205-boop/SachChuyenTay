@@ -15,6 +15,7 @@ import { formatVnd } from "../lib/format.js";
 import { html, mount, type SafeHtml } from "../lib/html.js";
 import { currentCustomer, loginUrl } from "../services/session.js";
 import { cartStore, type ReconcileNotice } from "../stores/cart.store.js";
+import { shippingStore } from "../stores/shipping.store.js";
 import { conditionBadge, cover, productUrl } from "../ui/book.js";
 import { emptyState } from "../ui/feedback.js";
 import { applyServerErrors, liveValidation, openModal, validateForm, type FieldRules } from "../ui/forms.js";
@@ -206,7 +207,8 @@ function summary(): SafeHtml {
     lines: cartStore
       .lines()
       .map((l) => ({ unitPrice: l.book.price, originalPrice: l.book.originalPrice, quantity: l.quantity })),
-    couponPercent: appliedCoupon?.percent
+    couponPercent: appliedCoupon?.percent,
+    shipping: shippingStore.get()
   });
   const feedback = couponFeedback
     ? html`<p class="coupon-msg ${couponFeedback.kind}" id="coupon-msg">${couponFeedback.kind === "ok" ? html`${icon("check")} ` : null}${couponFeedback.text}</p>`
@@ -452,6 +454,7 @@ cartStore.subscribe(() => {
 
 render();
 void refreshQuote();
+shippingStore.subscribe(() => renderSummary());
 
 Promise.all([
   currentCustomer().catch(() => null),

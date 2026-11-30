@@ -49,17 +49,23 @@ export function renderCartDrawer(): void {
   );
 
   const totals = cartStore.estimate();
-  const pct = Math.min(100, (totals.subtotal / totals.freeShippingThreshold) * 100);
+  const threshold = totals.freeShippingThreshold;
+  const pct = threshold ? Math.min(100, (totals.subtotal / threshold) * 100) : 100;
+  // Không có chương trình miễn phí (phí đồng giá) → bỏ thanh tiến độ, chỉ báo phí.
+  const progress =
+    threshold === null && totals.shippingFee > 0
+      ? html`<div class="ship-progress">${icon("truck")} Phí giao hàng <strong>${formatVnd(totals.shippingFee)}</strong></div>`
+      : html`<div class="ship-progress">
+          ${
+            totals.freeShippingRemaining > 0
+              ? html`Mua thêm <strong>${formatVnd(totals.freeShippingRemaining)}</strong> để được miễn phí giao hàng`
+              : html`${icon("check")} <strong>Bạn được miễn phí giao hàng!</strong>`
+          }
+          <div class="ship-progress__bar"><span style="width:${pct}%"></span></div>
+        </div>`;
   mount(
     foot,
-    html`<div class="ship-progress">
-        ${
-          totals.freeShippingRemaining > 0
-            ? html`Mua thêm <strong>${formatVnd(totals.freeShippingRemaining)}</strong> để được miễn phí giao hàng`
-            : html`${icon("check")} <strong>Bạn được miễn phí giao hàng!</strong>`
-        }
-        <div class="ship-progress__bar"><span style="width:${pct}%"></span></div>
-      </div>
+    html`${progress}
       <div class="drawer__total"><span>Tạm tính</span><strong>${formatVnd(totals.subtotal)}</strong></div>
       <a class="btn btn--block btn--lg" href="cart.html">Thanh toán ${icon("arrow")}</a>
       <button class="btn btn--ghost btn--block" type="button" data-close-cart>Tiếp tục chọn sách</button>`

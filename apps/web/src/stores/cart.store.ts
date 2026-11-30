@@ -1,6 +1,7 @@
 import { calculateTotals, MAX_LINE_QUANTITY, type BookSummary, type CartQuote, type OrderTotals } from "@sct/shared";
 import { Observable } from "../lib/observable.js";
 import { onExternalChange, readJson, removeKey, writeJson } from "../lib/storage.js";
+import { shippingStore } from "./shipping.store.js";
 
 /**
  * Giỏ hàng phía client (lưu localStorage).
@@ -82,7 +83,8 @@ class CartStore extends Observable {
         unitPrice: l.book.price,
         originalPrice: l.book.originalPrice,
         quantity: l.quantity
-      }))
+      })),
+      shipping: shippingStore.get()
     });
   }
 

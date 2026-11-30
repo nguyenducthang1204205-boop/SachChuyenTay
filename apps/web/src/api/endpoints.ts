@@ -16,6 +16,7 @@ import {
   type CustomerOrderDetail,
   type CustomerOrderSummary,
   type ListResponse,
+  type ShippingSettings,
   type OrderConfirmation,
   type Paginated,
   type PaymentRedirect,
@@ -72,6 +73,10 @@ export const accountApi = {
     request<CustomerOrderDetail>(`/account/orders/${encodeURIComponent(code)}/cancel`, { method: "POST" }),
   payOrder: (code: string) =>
     request<PaymentRedirect>(`/account/orders/${encodeURIComponent(code)}/payment`, { method: "POST" })
+};
+
+export const settingsApi = {
+  shipping: () => request<ShippingSettings>("/settings/shipping")
 };
 
 export const paymentApi = {

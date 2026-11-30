@@ -17,6 +17,7 @@ import type {
   LoginRequest,
   OrderStatus,
   Paginated,
+  ShippingSettings,
   UploadedImage
 } from "@sct/shared";
 import { catalogApi } from "../api/endpoints.js";
@@ -56,6 +57,10 @@ export const adminApi = {
     update: (id: string, body: Partial<Omit<CategoryInput, "id">>) =>
       call<ListResponse<AdminCategory>>(`/categories/${id}`, { method: "PATCH", body }),
     remove: (id: string) => call<void>(`/categories/${id}`, { method: "DELETE" })
+  },
+  settings: {
+    shipping: () => call<ShippingSettings>("/settings/shipping"),
+    updateShipping: (body: ShippingSettings) => call<ShippingSettings>("/settings/shipping", { method: "PUT", body })
   },
   conditions: async (): Promise<Condition[]> => (await catalogApi.listConditions()).data,
   orders: {

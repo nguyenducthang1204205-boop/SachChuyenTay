@@ -28,6 +28,7 @@ import type { OrderRow } from "../../db/schema.js";
 import { toBookSummary } from "../catalog/catalog.mapper.js";
 import type { BookRecord, CatalogRepository } from "../catalog/catalog.repository.js";
 import { awaitingTransfer, type PaymentService } from "../payment/payment.service.js";
+import type { SettingsService } from "../settings/settings.service.js";
 import {
   DuplicateOrderError,
   StockConflictError,
@@ -48,6 +49,8 @@ export interface CheckoutDeps {
   coupons: CouponRepository;
   orders: OrderRepository;
   payments: PaymentService;
+  /** Phí giao hàng hiện hành (quản trị chỉnh). */
+  settings: SettingsService;
   logger: Logger;
   /**
    * Sau bao lâu (phút, tính từ lần bấm thanh toán gần nhất) thì đơn VNPay chưa trả tiền bị coi là bỏ dở
@@ -94,9 +97,10 @@ export class CheckoutService {
   /** Báo giá giỏ hàng: kiểm tra tồn kho, áp mã giảm, tính tổng. Không thay đổi dữ liệu. */
   async quote(input: { items: CartItem[]; couponCode?: string | undefined }): Promise<CartQuote> {
     const items = mergeItems(input.items);
-    const [rows, coupon] = await Promise.all([
+    const [rows, coupon, shipping] = await Promise.all([
       this.deps.catalog.findBooksByIds(items.map((i) => i.bookId)),
-      this.resolveCoupon(this.deps.coupons, input.couponCode)
+      this.resolveCoupon(this.deps.coupons, input.couponCode),
+      this.deps.settings.shipping()
     ]);
     const byId = new Map(rows.map((r) => [r.id, r]));
 
@@ -122,7 +126,8 @@ export class CheckoutService {
       lines: lines
         .filter((l) => l.book && l.quantity > 0)
         .map((l) => ({ unitPrice: l.book!.price, originalPrice: l.book!.originalPrice, quantity: l.quantity })),
-      couponPercent: coupon?.percent
+      couponPercent: coupon?.percent,
+      shipping
     });
 
     return {
@@ -188,7 +193,9 @@ export class CheckoutService {
     });
     const totals = calculateTotals({
       lines: lines.map((l) => ({ unitPrice: l.unitPrice, originalPrice: l.originalPrice, quantity: l.quantity })),
-      couponPercent: coupon?.percent
+      couponPercent: coupon?.percent,
+      // Phí ship chốt vào đơn tại thời điểm đặt — đổi cài đặt sau đó không ảnh hưởng đơn cũ.
+      shipping: await this.deps.settings.shipping()
     });
 
     const { customer } = command;

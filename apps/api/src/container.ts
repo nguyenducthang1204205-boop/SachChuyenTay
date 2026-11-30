@@ -23,6 +23,8 @@ import { DrizzleNewsletterRepository } from "./modules/newsletter/newsletter.rep
 import { NewsletterService } from "./modules/newsletter/newsletter.service.js";
 import { DrizzlePaymentRepository } from "./modules/payment/payment.repository.js";
 import { PaymentService } from "./modules/payment/payment.service.js";
+import { DrizzleSettingsRepository } from "./modules/settings/settings.repository.js";
+import { SettingsService } from "./modules/settings/settings.service.js";
 import { asciiTransferText, type BankAccountConfig } from "./modules/payment/vietqr.js";
 import type { VnpayConfig } from "./modules/payment/vnpay.js";
 
@@ -82,6 +84,7 @@ export function createContainer(
     bankConfig(config),
     logger
   );
+  const settings = new SettingsService(new DrizzleSettingsRepository(db), logger);
   const rateLimiter: RateLimiterFactory = config.isTest
     ? () => noRateLimit
     : (options.rateLimiter ?? memoryRateLimiter);
@@ -97,11 +100,13 @@ export function createContainer(
       checkout: new CheckoutService({
         ...repos,
         payments,
+        settings,
         logger,
         // Thời hạn thanh toán bên VNPay + 15 phút dự phòng (khách đang nhập OTP, kết quả về chậm).
         abandonedPaymentMinutes: config.VNPAY_EXPIRE_MINUTES + ABANDONED_PAYMENT_GRACE_MINUTES
       }),
       payments,
+      settings,
       account: new AccountService(new DrizzleCustomerRepository(db), config.CUSTOMER_SESSION_TTL_DAYS, logger),
       buyback: new BuybackService(buybackRepo, media, logger),
       media,

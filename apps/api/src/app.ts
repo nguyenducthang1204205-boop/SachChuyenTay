@@ -19,6 +19,7 @@ import { healthRoutes } from "./modules/health/health.routes.js";
 import { mediaAdminRoutes, publicImageRoutes } from "./modules/media/media.routes.js";
 import { newsletterRoutes } from "./modules/newsletter/newsletter.routes.js";
 import { paymentRoutes } from "./modules/payment/payment.routes.js";
+import { settingsAdminRoutes, settingsRoutes } from "./modules/settings/settings.routes.js";
 
 export const APP_VERSION = process.env.npm_package_version ?? "0.1.0";
 const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -83,6 +84,7 @@ export function createApp({
   v1.use(catalogRoutes(services.catalog));
   v1.use(checkoutRoutes(services.checkout, writeLimiter, customerOnly));
   v1.use(paymentRoutes(services.payments, logger));
+  v1.use(settingsRoutes(services.settings));
   v1.use(buybackRoutes(services.buyback, writeLimiter));
   v1.use(newsletterRoutes(services.newsletter, writeLimiter));
 
@@ -102,6 +104,7 @@ export function createApp({
   adminRouter.use(orderAdminRoutes(admin.orders));
   adminRouter.use(buybackAdminRoutes(admin.buyback));
   adminRouter.use(mediaAdminRoutes(services.media));
+  adminRouter.use(settingsAdminRoutes(services.settings));
   v1.use("/admin", adminRouter);
   app.use(API_VERSION_PREFIX, v1);
 

@@ -61,6 +61,7 @@ npm run cf:dev                      # Worker + local D1/R2 via wrangler on http:
 - **Import paths:** imports across all packages use `.js` extensions with `moduleResolution: Bundler`.
 - **Request schemas:** every request body and query is defined once as a Zod schema in `contracts/*.ts`. The API validates with it (`parseInput(schema, req.x, "body")`), and web forms validate with the same schema via `ui/forms.ts` / `schema.shape.<field>`. Error messages are therefore identical on both sides.
 - **Money logic:** `calculateTotals` (free-shipping threshold, coupon %, savings) is the single source of money logic.
+  - Shipping fee and free-shipping threshold are admin settings (`ShippingSettings`, table `settings` key `shipping`, `modules/settings`; Admin → Cài đặt). The server passes them into every quote/order; `FREE_SHIPPING_THRESHOLD` / `SHIPPING_FEE` in `constants.ts` are only the defaults. The web reads them through `stores/shipping.store.ts` (`GET /settings/shipping`, cached in localStorage).
   - The server always recomputes prices and stock; it never trusts client totals.
   - The client uses the same function only for instant display.
 - **List param types:** `z.input` of `z.coerce.number()` is `unknown`, so client-side list param types use the `ListParams<T>` helper in `contracts/admin.ts` instead of raw `z.input`.

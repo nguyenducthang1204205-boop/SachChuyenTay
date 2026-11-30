@@ -38,6 +38,33 @@ describe("calculateTotals", () => {
   it("giỏ trống không tính phí ship", () => {
     expect(calculateTotals({ lines: [] })).toMatchObject({ total: 0, shippingFee: 0, freeShippingRemaining: 0 });
   });
+
+  it("dùng phí giao hàng quản trị đặt", () => {
+    const line = (unitPrice: number) => [{ unitPrice, originalPrice: null, quantity: 1 }];
+    const shipping = { shippingFee: 30_000, freeShippingThreshold: 500_000 };
+    expect(calculateTotals({ lines: line(400_000), shipping })).toMatchObject({
+      shippingFee: 30_000,
+      total: 430_000,
+      freeShippingRemaining: 100_000,
+      freeShippingThreshold: 500_000
+    });
+    expect(calculateTotals({ lines: line(500_000), shipping }).shippingFee).toBe(0);
+  });
+
+  it("không có ngưỡng miễn phí → luôn tính phí; phí 0 → luôn miễn phí", () => {
+    const lines = [{ unitPrice: 2_000_000, originalPrice: null, quantity: 1 }];
+    expect(calculateTotals({ lines, shipping: { shippingFee: 20_000, freeShippingThreshold: null } })).toMatchObject({
+      shippingFee: 20_000,
+      freeShippingRemaining: 0,
+      freeShippingThreshold: null
+    });
+    expect(
+      calculateTotals({
+        lines: [{ unitPrice: 10_000, originalPrice: null, quantity: 1 }],
+        shipping: { shippingFee: 0, freeShippingThreshold: 300_000 }
+      })
+    ).toMatchObject({ shippingFee: 0, freeShippingRemaining: 0, freeShippingThreshold: null });
+  });
 });
 
 describe("estimateBuyback", () => {

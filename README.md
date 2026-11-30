@@ -125,9 +125,11 @@ Tiền tố `/api/v1`. Lỗi luôn trả về dạng [RFC 9457 Problem Details](
 
 **Tài khoản khách** (`/api/v1/account/*`, cookie phiên HttpOnly `sct_session`): `POST /account/register|login|logout`, `GET|PATCH /account/me`, `GET /account/orders`, `GET /account/orders/:code`, `POST /account/orders/:code/cancel` (chỉ khi chờ xác nhận và chưa thanh toán), `POST /account/orders/:code/payment` (tạo lần thanh toán VNPay mới).
 
+**Cài đặt**: `GET /settings/shipping` (phí giao hàng hiện hành — quản trị chỉnh ở Admin → Cài đặt).
+
 **Thanh toán**: `GET /payments/methods`, `GET /payments/vnpay/ipn` (VNPay gọi server→server), `GET /payments/vnpay/return` (trang `payment-result.html` gửi lại query VNPay để server kiểm chữ ký).
 
-**API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `POST /admin/orders/:id/confirm-payment` (đã nhận tiền chuyển khoản), `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
+**API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `POST /admin/orders/:id/confirm-payment` (đã nhận tiền chuyển khoản), `GET|PUT /admin/settings/shipping` (phí giao hàng), `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
 
 Mã giảm giá mẫu: `CHUYENTAY10` (10%), `DOCXANH` (15%).
 
