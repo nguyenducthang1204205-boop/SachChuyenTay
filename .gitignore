@@ -33,5 +33,3 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 
-# Bản tĩnh cũ (tham chiếu, xoá khi không cần nữa)
-_legacy-static/

@@ -84,7 +84,7 @@ export function createContainer(
     bankConfig(config),
     logger
   );
-  const settings = new SettingsService(new DrizzleSettingsRepository(db), logger);
+  const settings = new SettingsService(new DrizzleSettingsRepository(db), media, logger);
   const rateLimiter: RateLimiterFactory = config.isTest
     ? () => noRateLimit
     : (options.rateLimiter ?? memoryRateLimiter);

@@ -1,6 +1,8 @@
 # Sách Chuyền Tay
 
-Nền tảng mua bán sách cũ: **web storefront** (Vite + TypeScript) và **REST API** (Express 5 + Drizzle ORM + SQLite), tổ chức thành monorepo. Chạy thật trên **Cloudflare**: Workers + D1 (CSDL) + R2 (ảnh).
+Nền tảng mua bán sách cũ mã nguồn mở (giấy phép [MIT](LICENSE)): **web storefront** (Vite + TypeScript) và **REST API** (Express 5 + Drizzle ORM + SQLite), tổ chức thành monorepo. Chạy thật trên **Cloudflare**: Workers + D1 (CSDL) + R2 (ảnh).
+
+"Sách Chuyền Tay" chỉ là thương hiệu mẫu: tên, logo, màu, thông tin liên hệ đều đổi được trong trang quản trị, không cần sửa code (xem [Dùng cho cửa hàng của bạn](#dùng-cho-cửa-hàng-của-bạn)).
 
 ```
 apps/
@@ -44,6 +46,25 @@ Production: đặt `ADMIN_EMAIL` + `ADMIN_PASSWORD` để tạo tài khoản đ�
 | `npm run cf:deploy`              | Migration D1 + build web + deploy Worker (các lần sau)                         |
 
 Cấu hình qua biến môi trường — xem [apps/api/.env.example](apps/api/.env.example) và [apps/web/.env.example](apps/web/.env.example). API kiểm tra cấu hình lúc khởi động và dừng ngay nếu sai.
+
+## Dùng cho cửa hàng của bạn
+
+1. **Fork / clone** repo, chạy thử theo mục [Chạy dự án](#chạy-dự-án).
+2. **Thương hiệu** — đăng nhập trang quản trị → **Cài đặt → Thông tin cửa hàng**:
+   - tên cửa hàng, khẩu hiệu, giới thiệu, số điện thoại, email, địa chỉ, giờ làm việc (để trống mục nào thì mục đó không hiện);
+   - logo (PNG/WEBP/JPEG, được nén ngay trên trình duyệt rồi lưu vào R2 / thư mục `.data/uploads`);
+   - màu chủ đạo và màu nhấn — các sắc độ đậm/nhạt, nền, viền tự suy ra; trang cài đặt có xem trước và cảnh báo khi chữ khó đọc.
+
+   Lưu xong, cửa hàng đổi theo ở lần tải trang kế tiếp.
+
+3. **Địa chỉ site** — sửa `vars.SITE_URL` (và `VNPAY_RETURN_URL` nếu dùng VNPay) trong `wrangler.jsonc`. Đây là nguồn duy nhất: API dùng cho `/sitemap.xml`, `/robots.txt`; Vite đọc lúc build cho thẻ canonical / Open Graph (ghi đè bằng biến môi trường `VITE_SITE_URL` nếu cần).
+4. **Triển khai** — làm theo mục [Triển khai lên Cloudflare](#triển-khai-lên-cloudflare): `npm run cf:setup` tự tạo D1/R2 trong tài khoản của bạn và ghi `database_id` vào `wrangler.jsonc`.
+
+Giới hạn cần biết:
+
+- Tiêu đề và thẻ meta trong file HTML viết sẵn tên mặc định; trình duyệt (và Google, vốn chạy JavaScript) thấy tên mới, nhưng bản xem trước khi chia sẻ lên Facebook/Zalo vẫn đọc tên trong HTML. Muốn đổi hẳn, thay "Sách Chuyền Tay" trong `apps/web/*.html` và ảnh `apps/web/public/assets/img/og-image.png`.
+- Logo mặc định và favicon nằm ở `apps/web/public/assets/img/logo.svg`.
+- Nội dung trang (khẩu hiệu đầu trang chủ, câu hỏi thường gặp ở trang Bán sách…) viết cho một nhà sách cũ; sửa trực tiếp trong `apps/web/*.html`.
 
 ## Triển khai lên Cloudflare
 
@@ -125,14 +146,10 @@ Tiền tố `/api/v1`. Lỗi luôn trả về dạng [RFC 9457 Problem Details](
 
 **Tài khoản khách** (`/api/v1/account/*`, cookie phiên HttpOnly `sct_session`): `POST /account/register|login|logout`, `GET|PATCH /account/me`, `GET /account/orders`, `GET /account/orders/:code`, `POST /account/orders/:code/cancel` (chỉ khi chờ xác nhận và chưa thanh toán), `POST /account/orders/:code/payment` (tạo lần thanh toán VNPay mới).
 
-**Cài đặt**: `GET /settings/shipping` (phí giao hàng hiện hành — quản trị chỉnh ở Admin → Cài đặt).
+**Cài đặt**: `GET /settings/shipping` (phí giao hàng hiện hành), `GET /settings/store` (tên, liên hệ, logo, màu của cửa hàng) — quản trị chỉnh ở Admin → Cài đặt. Ở gốc site: `GET /sitemap.xml`, `GET /robots.txt`.
 
 **Thanh toán**: `GET /payments/methods`, `GET /payments/vnpay/ipn` (VNPay gọi server→server), `GET /payments/vnpay/return` (trang `payment-result.html` gửi lại query VNPay để server kiểm chữ ký).
 
-**API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `POST /admin/orders/:id/confirm-payment` (đã nhận tiền chuyển khoản), `GET|PUT /admin/settings/shipping` (phí giao hàng), `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
+**API quản trị** (`/api/v1/admin/*`, yêu cầu đăng nhập — cookie phiên HttpOnly): `POST /admin/auth/login|logout`, `GET /admin/auth/me`, `GET /admin/dashboard`, CRUD `/admin/books` và `/admin/categories`, `GET /admin/orders`, `PATCH /admin/orders/:id/status`, `POST /admin/orders/:id/confirm-payment` (đã nhận tiền chuyển khoản), `GET|PUT /admin/settings/shipping` (phí giao hàng), `GET|PUT /admin/settings/store` (thông tin cửa hàng), `POST /admin/uploads/logo`, `GET /admin/buyback-requests`, `PATCH /admin/buyback-requests/:id/status`, `POST /admin/uploads/cover` (body là file ảnh, `Content-Type: image/webp|jpeg|png`), `GET /admin/media/<key>`.
 
 Mã giảm giá mẫu: `CHUYENTAY10` (10%), `DOCXANH` (15%).
-
-## Thư mục `_legacy-static/`
-
-Bản web tĩnh cũ, giữ lại để đối chiếu. Đã bị `.gitignore`; xoá khi không cần nữa.

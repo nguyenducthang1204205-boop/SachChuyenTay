@@ -11,6 +11,7 @@ import {
   type ConditionRow
 } from "../../db/schema.js";
 import { escapeLike } from "./catalog.search.js";
+import type { SitemapBook } from "./catalog.sitemap.js";
 
 /* ---------- Port (interface) — service chỉ biết đến phần này ---------- */
 
@@ -41,6 +42,8 @@ export interface CatalogRepository {
   findRelated(book: Pick<BookRow, "id" | "categoryId">, limit: number): Promise<BookRecord[]>;
   listCategories(): Promise<Array<CategoryRow & { bookCount: number }>>;
   listConditions(): Promise<Array<ConditionRow & { bookCount: number }>>;
+  /** Mọi sách đang hiển thị, chỉ id + lần sửa cuối (cho sitemap). */
+  listPublishedBookStamps(): Promise<SitemapBook[]>;
 }
 
 /* ---------- Adapter: Drizzle / SQLite (D1, libsql) ---------- */
@@ -145,6 +148,14 @@ export class DrizzleCatalogRepository implements CatalogRepository {
       .leftJoin(books, and(eq(books.categoryId, categories.id), eq(books.isPublished, true)))
       .groupBy(categories.id)
       .orderBy(asc(categories.sortOrder));
+  }
+
+  async listPublishedBookStamps() {
+    return this.db
+      .select({ id: books.id, categoryId: books.categoryId, updatedAt: books.updatedAt })
+      .from(books)
+      .where(eq(books.isPublished, true))
+      .orderBy(asc(books.id));
   }
 
   async listConditions() {

@@ -14,3 +14,4 @@ export * from "./contracts/account.js";
 export * from "./contracts/engagement.js";
 export * from "./contracts/admin.js";
 export * from "./contracts/media.js";
+export * from "./contracts/store.js";

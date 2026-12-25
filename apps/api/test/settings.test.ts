@@ -1,4 +1,10 @@
-import { DEFAULT_SHIPPING, type CartQuote, type OrderConfirmation } from "@sct/shared";
+import {
+  DEFAULT_SHIPPING,
+  DEFAULT_STORE,
+  type CartQuote,
+  type OrderConfirmation,
+  type UploadedImage
+} from "@sct/shared";
 import supertest from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { API, createTestApp, validCustomer } from "./helpers.js";
@@ -79,5 +85,63 @@ describe("Cài đặt phí giao hàng", () => {
     // Miễn phí cho mọi đơn.
     await admin.put(`${API}/admin/settings/shipping`).send({ shippingFee: 0, freeShippingThreshold: null }).expect(200);
     expect((await quoteOne()).shippingFee).toBe(0);
+  });
+});
+
+describe("Thông tin cửa hàng (thương hiệu)", () => {
+  /** Ảnh WEBP mẫu: chỉ cần đúng "magic bytes". */
+  const webp = () => {
+    const b = Buffer.alloc(64);
+    b.write("RIFF", 0, "ascii");
+    b.write("WEBPVP8 ", 8, "ascii");
+    return b;
+  };
+  const uploadLogo = async () =>
+    (await admin.post(`${API}/admin/uploads/logo`).set("Content-Type", "image/webp").send(webp()).expect(201))
+      .body as UploadedImage;
+
+  it("chưa chỉnh → trả về thương hiệu mặc định", async () => {
+    expect((await ctx.http.get(`${API}/settings/store`).expect(200)).body).toEqual(DEFAULT_STORE);
+  });
+
+  it("chỉ quản trị được đổi; dữ liệu sai báo lỗi theo từng trường", async () => {
+    await ctx.http.put(`${API}/admin/settings/store`).send(DEFAULT_STORE).expect(401);
+    const bad = await admin
+      .put(`${API}/admin/settings/store`)
+      .send({
+        ...DEFAULT_STORE,
+        name: "A",
+        email: "khong-phai-email",
+        primaryColor: "red",
+        logoUrl: "https://x.vn/a.png"
+      })
+      .expect(400);
+    expect(bad.body.errors.map((e: { path: string }) => e.path).sort()).toEqual([
+      "body.email",
+      "body.logoUrl",
+      "body.name",
+      "body.primaryColor"
+    ]);
+  });
+
+  it("lưu tên, màu, logo; đổi logo thì logo cũ bị xoá khỏi kho", async () => {
+    const first = await uploadLogo();
+    expect(first.url).toMatch(/^\/images\/brand\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.webp$/);
+    await ctx.http.get(first.url).expect(200); // logo xem công khai được
+
+    const saved = await admin
+      .put(`${API}/admin/settings/store`)
+      .send({ ...DEFAULT_STORE, name: "  Nhà Sách Gió  ", primaryColor: "#1A4D8F", logoUrl: first.url })
+      .expect(200);
+    expect(saved.body).toMatchObject({ name: "Nhà Sách Gió", primaryColor: "#1a4d8f", logoUrl: first.url });
+    expect((await ctx.http.get(`${API}/settings/store`)).body).toEqual(saved.body);
+
+    const second = await uploadLogo();
+    await admin
+      .put(`${API}/admin/settings/store`)
+      .send({ ...saved.body, logoUrl: second.url })
+      .expect(200);
+    await ctx.http.get(first.url).expect(404);
+    await ctx.http.get(second.url).expect(200);
   });
 });

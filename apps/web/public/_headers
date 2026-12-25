@@ -1,6 +1,16 @@
 # Header cho file tĩnh khi chạy trên Cloudflare Workers (API tự đặt header bảo mật bằng helmet).
+# CSP: mọi script/font/CSS đều do Vite đóng gói cùng origin. 'unsafe-inline' chỉ cho thuộc tính style=""
+# (màu bìa sách, biến CSS); img-src cho phép https: vì admin có thể dán URL ảnh bìa ngoài, data: cho mã VietQR.
+# Thẻ <script type="application/ld+json"> là khối dữ liệu, không bị CSP chặn.
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# File do Vite sinh ra có hash trong tên (vite.config.ts: assetsDir "static") → cache vĩnh viễn.
+/static/*
+  Cache-Control: public, max-age=31536000, immutable

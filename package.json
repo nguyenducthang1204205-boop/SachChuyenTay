@@ -1,6 +1,7 @@
 {
   "name": "sach-chuyen-tay",
   "private": true,
+  "license": "MIT",
   "description": "Sách Chuyền Tay — nền tảng mua bán sách cũ (monorepo: web + api + shared)",
   "type": "module",
   "packageManager": "npm@11.12.1",

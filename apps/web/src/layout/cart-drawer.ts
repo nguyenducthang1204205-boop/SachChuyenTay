@@ -18,10 +18,10 @@ export function renderCartDrawer(): void {
       emptyState({
         icon: "book",
         title: "Giỏ sách đang trống",
-        message: "Hàng nghìn cuốn sách đang chờ một người đọc mới."
+        message: "Thêm sách vào giỏ bằng nút túi trên mỗi cuốn."
       })
     );
-    mount(foot, html`<a class="btn btn--block" href="shop.html">Khám phá cửa hàng ${icon("arrow")}</a>`);
+    mount(foot, html`<a class="btn btn--block" href="shop.html">Xem sách ở cửa hàng</a>`);
     return;
   }
 
@@ -33,14 +33,14 @@ export function renderCartDrawer(): void {
         <a href="${productUrl(book)}">${cover(book, { small: true })}</a>
         <div>
           <a class="mini-item__title" href="${productUrl(book)}">${book.title}</a>
-          <p class="mini-item__meta">${book.author} · ${book.condition.label}</p>
+          <p class="mini-item__meta"><span>${book.author}</span><span>${book.condition.label}</span></p>
           <div class="qty qty--sm">
             <button type="button" data-qty="${book.id}" data-delta="-1" aria-label="Giảm số lượng">${icon("minus")}</button>
             <input type="text" value="${quantity}" readonly aria-label="Số lượng" />
             <button type="button" data-qty="${book.id}" data-delta="1" aria-label="Tăng số lượng" ${atMax ? "disabled" : ""}>${icon("plus")}</button>
           </div>
         </div>
-        <div style="display:grid;justify-items:end;gap:8px">
+        <div class="mini-item__side">
           <span class="mini-item__price">${formatVnd(book.price * quantity)}</span>
           <button class="mini-item__remove" type="button" data-remove="${book.id}" aria-label="Xoá khỏi giỏ">${icon("trash")}</button>
         </div>
@@ -67,7 +67,7 @@ export function renderCartDrawer(): void {
     foot,
     html`${progress}
       <div class="drawer__total"><span>Tạm tính</span><strong>${formatVnd(totals.subtotal)}</strong></div>
-      <a class="btn btn--block btn--lg" href="cart.html">Thanh toán ${icon("arrow")}</a>
+      <a class="btn btn--block btn--lg" href="cart.html">Thanh toán</a>
       <button class="btn btn--ghost btn--block" type="button" data-close-cart>Tiếp tục chọn sách</button>`
   );
 }

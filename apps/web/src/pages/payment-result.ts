@@ -24,7 +24,7 @@ function view(r: PaymentReturnResult) {
       <p>Cảm ơn bạn. Đơn hàng đã được thanh toán${r.amount ? html` <strong>${formatVnd(r.amount)}</strong>` : null} và đang chờ chúng tôi đóng gói.</p>
       ${r.orderCode ? html`<span class="order-code">Mã đơn: ${r.orderCode}</span>` : null}
       <div class="pay-result__actions">
-        <a class="btn" href="${orderLink}">Xem đơn hàng ${icon("arrow")}</a>
+        <a class="btn" href="${orderLink}">Xem đơn hàng</a>
         <a class="btn btn--ghost" href="shop.html">Tiếp tục khám phá</a>
       </div>`;
   }
@@ -38,7 +38,7 @@ function view(r: PaymentReturnResult) {
         : "Nếu tài khoản của bạn đã bị trừ tiền, hãy liên hệ hotline để được hỗ trợ."
     }</p>
     <div class="pay-result__actions">
-      <a class="btn" href="${orderLink}">${r.valid ? "Thanh toán lại" : "Đơn hàng của tôi"} ${icon("arrow")}</a>
+      <a class="btn" href="${orderLink}">${r.valid ? "Thanh toán lại" : "Đơn hàng của tôi"}</a>
       <a class="btn btn--ghost" href="index.html">Về trang chủ</a>
     </div>`;
 }

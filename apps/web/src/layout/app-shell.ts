@@ -1,10 +1,12 @@
 import { html } from "../lib/html.js";
 import { catalogService } from "../services/catalog.service.js";
+import { brandStore } from "../stores/brand.store.js";
 import { cartStore, type AddResult } from "../stores/cart.store.js";
 import { shippingDetailText, shippingPolicyText, shippingStore } from "../stores/shipping.store.js";
 import { wishlistStore } from "../stores/wishlist.store.js";
 import { hydrateIcons } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
+import { applyBrand } from "./brand.js";
 import { renderCartDrawer } from "./cart-drawer.js";
 import { closeOverlay, openOverlay } from "./overlay.js";
 import { renderSiteChrome } from "./site-chrome.js";
@@ -41,7 +43,7 @@ function notifyAdd(result: AddResult, title: string, stock: number) {
   } else if (result.reason === "max") {
     toast(`Cuốn này chỉ còn ${stock} bản — bạn đã chọn đủ rồi.`, { type: "warn" });
   } else {
-    toast("Rất tiếc, cuốn sách này đã được chuyền tay.", { type: "warn" });
+    toast("Rất tiếc, cuốn sách này vừa có người mua.", { type: "warn" });
   }
 }
 
@@ -72,24 +74,15 @@ function handleClick(e: MouseEvent) {
   const openCart = target.closest<HTMLElement>("[data-open-cart]");
   if (openCart) {
     e.preventDefault();
-    closeOverlay($("mobile-nav"));
-    renderCartDrawer();
+    renderCartDrawer(); // openOverlay tự đóng menu di động nếu đang mở
     openOverlay($("cart-drawer"), openCart);
     return;
   }
   if (target.closest("[data-close-cart]")) return closeOverlay($("cart-drawer"));
 
   const openMenu = target.closest<HTMLElement>("[data-open-menu]");
-  if (openMenu) {
-    openMenu.setAttribute("aria-expanded", "true");
-    openOverlay($("mobile-nav"), openMenu);
-    return;
-  }
-  if (target.closest("[data-close-menu]") || target.closest(".mobile-nav nav a")) {
-    closeOverlay($("mobile-nav"));
-    document.querySelector("[data-open-menu]")?.setAttribute("aria-expanded", "false");
-    return;
-  }
+  if (openMenu) return openOverlay($("mobile-nav"), openMenu);
+  if (target.closest("[data-close-menu]") || target.closest(".mobile-nav nav a")) return closeOverlay($("mobile-nav"));
 
   // Nút trong giỏ trượt
   const qty = target.closest<HTMLElement>(".drawer [data-qty]");
@@ -103,38 +96,11 @@ function handleClick(e: MouseEvent) {
   if (remove) cartStore.remove(Number(remove.dataset.remove));
 }
 
-/** Hiệu ứng hiện dần khi cuộn tới (.reveal → .is-visible). Gọi lại sau khi render nội dung động. */
-export function observeReveal(root: ParentNode = document): void {
-  const els = root.querySelectorAll(".reveal:not(.is-visible)");
-  if (!("IntersectionObserver" in window)) {
-    els.forEach((el) => el.classList.add("is-visible"));
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const en of entries) {
-        if (en.isIntersecting) {
-          en.target.classList.add("is-visible");
-          io.unobserve(en.target);
-        }
-      }
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-  );
-  els.forEach((el) => io.observe(el));
-}
-
 export function initAppShell(): void {
   renderSiteChrome(document.body.dataset.page);
   hydrateIcons();
 
   document.addEventListener("click", handleClick);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      closeOverlay($("cart-drawer"));
-      closeOverlay($("mobile-nav"));
-    }
-  });
 
   cartStore.subscribe(() => {
     updateCounts(true);
@@ -142,20 +108,21 @@ export function initAppShell(): void {
   });
   wishlistStore.subscribe(() => updateCounts(false));
   // Quản trị vừa đổi phí giao hàng → cập nhật các câu mô tả và giỏ trượt.
-  shippingStore.subscribe(() => {
+  const fillShippingText = () => {
     document.querySelectorAll("[data-shipping-policy]").forEach((el) => (el.textContent = shippingPolicyText()));
     document.querySelectorAll("[data-shipping-detail]").forEach((el) => (el.textContent = shippingDetailText()));
+  };
+  fillShippingText(); // chữ trong HTML tĩnh (ví dụ dải cam kết ở trang chủ) có ngay, không chờ server
+  shippingStore.subscribe(() => {
+    fillShippingText();
     renderCartDrawer();
   });
   void shippingStore.load();
 
-  const header = $("header");
-  if (header) {
-    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
+  // Thông tin cửa hàng (tên, liên hệ, logo, màu) do quản trị đặt: áp ngay bản đã biết, cập nhật khi server khác.
+  applyBrand(brandStore.get());
+  brandStore.subscribe(() => applyBrand(brandStore.get()));
+  void brandStore.load();
 
   updateCounts(false);
-  observeReveal();
 }

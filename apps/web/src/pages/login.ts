@@ -58,7 +58,7 @@ function render() {
                 ${textField("password", "Mật khẩu", { type: "password", required: true, autocomplete: "new-password", hint: "Ít nhất 8 ký tự." })}`
         }
         <button class="btn btn--lg btn--block" type="submit" ${submitting ? "disabled" : ""}>
-          ${submitting ? "Đang xử lý…" : isLogin ? "Đăng nhập" : "Tạo tài khoản"} ${submitting ? null : icon("arrow")}
+          ${submitting ? "Đang xử lý…" : isLogin ? "Đăng nhập" : "Tạo tài khoản"}
         </button>
       </form>
       <p class="auth__switch">${

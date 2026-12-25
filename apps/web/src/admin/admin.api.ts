@@ -18,6 +18,7 @@ import type {
   OrderStatus,
   Paginated,
   ShippingSettings,
+  StoreSettings,
   UploadedImage
 } from "@sct/shared";
 import { catalogApi } from "../api/endpoints.js";
@@ -60,7 +61,9 @@ export const adminApi = {
   },
   settings: {
     shipping: () => call<ShippingSettings>("/settings/shipping"),
-    updateShipping: (body: ShippingSettings) => call<ShippingSettings>("/settings/shipping", { method: "PUT", body })
+    updateShipping: (body: ShippingSettings) => call<ShippingSettings>("/settings/shipping", { method: "PUT", body }),
+    store: () => call<StoreSettings>("/settings/store"),
+    updateStore: (body: StoreSettings) => call<StoreSettings>("/settings/store", { method: "PUT", body })
   },
   conditions: async (): Promise<Condition[]> => (await catalogApi.listConditions()).data,
   orders: {
@@ -74,7 +77,9 @@ export const adminApi = {
   },
   uploads: {
     /** Gửi ảnh bìa (đã nén) dạng nhị phân → trả về URL dùng cho cover.imageUrl. */
-    cover: (image: Blob) => call<UploadedImage>("/uploads/cover", { method: "POST", body: image, timeoutMs: 60_000 })
+    cover: (image: Blob) => call<UploadedImage>("/uploads/cover", { method: "POST", body: image, timeoutMs: 60_000 }),
+    /** Logo cửa hàng (đã nén) → URL dùng cho logoUrl trong thông tin cửa hàng. */
+    logo: (image: Blob) => call<UploadedImage>("/uploads/logo", { method: "POST", body: image, timeoutMs: 60_000 })
   },
   /** URL xem ảnh khách gửi (cookie quản trị được gửi kèm vì cùng đường dẫn /api). */
   mediaUrl: (key: string) => `${API_BASE_URL}/admin/media/${key}`,

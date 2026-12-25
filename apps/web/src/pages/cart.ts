@@ -7,12 +7,13 @@ import {
   type CheckoutPaymentMethod,
   type Customer
 } from "@sct/shared";
-import { checkoutApi, paymentApi } from "../api/endpoints.js";
+import { checkoutApi } from "../api/endpoints.js";
 import { ApiError, isAbort } from "../api/http.js";
 import { initAppShell } from "../layout/app-shell.js";
 import { byId, debounce } from "../lib/dom.js";
 import { formatVnd } from "../lib/format.js";
 import { html, mount, type SafeHtml } from "../lib/html.js";
+import { availablePaymentMethods } from "../services/payment-methods.js";
 import { currentCustomer, loginUrl } from "../services/session.js";
 import { cartStore, type ReconcileNotice } from "../stores/cart.store.js";
 import { shippingStore } from "../stores/shipping.store.js";
@@ -82,7 +83,7 @@ const newIdempotencyKey = () =>
 function announce(notices: ReconcileNotice[]) {
   for (const n of notices) {
     if (n.kind === "removed")
-      toast(`“${n.title}” vừa được chuyền tay và đã bị bỏ khỏi giỏ.`, { type: "warn", duration: 5000 });
+      toast(`“${n.title}” vừa có người mua và đã bị bỏ khỏi giỏ.`, { type: "warn", duration: 5000 });
     else toast(`“${n.title}” chỉ còn ${n.quantity} bản — đã cập nhật số lượng.`, { type: "warn", duration: 5000 });
   }
 }
@@ -130,7 +131,7 @@ function field(
     ? html`<textarea class="textarea" id="${id}" name="${id}" rows="3" placeholder="${o.ph ?? ""}">${value}</textarea>`
     : html`<input class="input" id="${id}" name="${id}" type="${o.type ?? "text"}" placeholder="${o.ph ?? ""}" value="${value}" ${o.req ? "required" : ""} autocomplete="${o.ac ?? "on"}" />`;
   return html`<div class="field${o.full ? " full" : ""}">
-    <label for="${id}">${label}${o.req ? html` <span style="color:var(--accent)">*</span>` : null}</label>
+    <label for="${id}">${label}${o.req ? html` <span class="req" aria-hidden="true">*</span>` : null}</label>
     ${control}
     <span class="error">Vui lòng điền thông tin này</span>
   </div>`;
@@ -219,25 +220,25 @@ function summary(): SafeHtml {
     <form class="coupon" id="coupon-form">
       <label class="visually-hidden" for="coupon">Mã giảm giá</label>
       <input class="input" id="coupon" placeholder="Mã giảm giá" value="${appliedCoupon?.code ?? ""}" autocomplete="off" ${appliedCoupon ? "readonly" : ""} />
-      <button class="btn btn--ghost btn--sm" type="submit" style="min-height:44px">${appliedCoupon ? "Bỏ mã" : "Áp dụng"}</button>
+      <button class="btn btn--ghost btn--sm" type="submit">${appliedCoupon ? "Bỏ mã" : "Áp dụng"}</button>
     </form>
     ${feedback}
     <div class="summary__rows">
       <div><span>Tạm tính</span><span>${formatVnd(t.subtotal)}</span></div>
       ${t.discount ? html`<div class="discount"><span>Mã giảm giá (${appliedCoupon?.code})</span><span>−${formatVnd(t.discount)}</span></div>` : null}
-      <div><span>Phí giao hàng</span><span>${t.shippingFee ? formatVnd(t.shippingFee) : html`<strong style="color:var(--success)">Miễn phí</strong>`}</span></div>
+      <div><span>Phí giao hàng</span><span>${t.shippingFee ? formatVnd(t.shippingFee) : html`<strong class="free-ship">Miễn phí</strong>`}</span></div>
     </div>
     <div class="summary__total"><span>Tổng cộng</span><strong>${formatVnd(t.total)}</strong></div>
-    ${t.savings > 0 ? html`<p style="margin:-8px 0 18px;font-size:14px;color:var(--success);font-weight:600">${icon("leaf")} Bạn tiết kiệm ${formatVnd(t.savings)} so với mua sách mới</p>` : null}
-    ${t.freeShippingRemaining > 0 ? html`<p style="margin:-6px 0 18px;font-size:13px;color:var(--ink-2)">Mua thêm ${formatVnd(t.freeShippingRemaining)} để được miễn phí giao hàng.</p>` : null}
+    ${t.savings > 0 ? html`<p class="summary__note is-saving">${icon("leaf")} Bạn tiết kiệm ${formatVnd(t.savings)} so với mua sách mới</p>` : null}
+    ${t.freeShippingRemaining > 0 ? html`<p class="summary__note">Mua thêm ${formatVnd(t.freeShippingRemaining)} để được miễn phí giao hàng.</p>` : null}
     ${
       customer !== null
         ? html`<button class="btn btn--accent btn--lg btn--block" type="submit" form="checkout-form" id="place-order" ${submitting || !customer ? "disabled" : ""}>
-            ${submitting ? "Đang xử lý…" : `${PLACE_ORDER_LABEL[selectedMethod()]} · ${formatVnd(t.total)}`}
+            ${submitting ? "Đang xử lý…" : `${PLACE_ORDER_LABEL[selectedMethod()]} (${formatVnd(t.total)})`}
           </button>`
         : html`<a class="btn btn--accent btn--lg btn--block" href="${loginUrl("cart.html")}">Đăng nhập để đặt hàng</a>`
     }
-    <p class="secure-note" id="quote-status">${icon("shield")} Thông tin của bạn được bảo mật tuyệt đối</p>
+    <p class="secure-note" id="quote-status">${icon("shield")} Thông tin chỉ dùng để giao sách cho bạn</p>
   </aside>`;
 }
 
@@ -260,8 +261,8 @@ function render() {
       emptyState({
         icon: "bag",
         title: "Giỏ sách đang trống",
-        message: "Hãy chọn vài cuốn sách để bắt đầu hành trình đọc mới nhé.",
-        action: html`<a class="btn btn--lg" href="shop.html">Khám phá cửa hàng ${icon("arrow")}</a>`,
+        message: "Chọn sách ở cửa hàng rồi quay lại đây để đặt hàng.",
+        action: html`<a class="btn btn--lg" href="shop.html">Xem sách ở cửa hàng</a>`,
         style: "padding:96px 16px"
       })
     );
@@ -378,10 +379,7 @@ async function placeOrder(form: HTMLFormElement) {
     switch (err.code) {
       case ERROR_CODES.PAYMENT_UNAVAILABLE:
         // Phương thức vừa bị tắt → tải lại danh sách đang mở, chọn lại COD.
-        methods = await paymentApi.methods().then(
-          (r) => r.data,
-          () => ["cod" as const]
-        );
+        methods = await availablePaymentMethods(true);
         formData.pay = "cod";
         toast(err.message, { type: "warn", duration: 5000 });
         return render();
@@ -456,13 +454,7 @@ render();
 void refreshQuote();
 shippingStore.subscribe(() => renderSummary());
 
-Promise.all([
-  currentCustomer().catch(() => null),
-  paymentApi
-    .methods()
-    .then((r) => r.data)
-    .catch(() => methods)
-]).then(([me, available]) => {
+Promise.all([currentCustomer().catch(() => null), availablePaymentMethods()]).then(([me, available]) => {
   customer = me;
   methods = available;
   if (me) prefill(me);

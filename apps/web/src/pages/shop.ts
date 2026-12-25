@@ -11,6 +11,7 @@ import {
 } from "@sct/shared";
 import { isAbort } from "../api/http.js";
 import { initAppShell } from "../layout/app-shell.js";
+import { closeOverlay, openOverlay } from "../layout/overlay.js";
 import { byId, debounce } from "../lib/dom.js";
 import { formatVnd } from "../lib/format.js";
 import { html, mount } from "../lib/html.js";
@@ -19,6 +20,7 @@ import { wishlistStore } from "../stores/wishlist.store.js";
 import { bookCard, bookCards } from "../ui/book.js";
 import { emptyState, errorState, onRetry, skeletonCards } from "../ui/feedback.js";
 import { icon } from "../ui/icons.js";
+import { pageTitle } from "../stores/brand.store.js";
 
 initAppShell();
 
@@ -104,7 +106,7 @@ function renderFilterOptions() {
       (
         c
       ) => html`<label class="check"><input type="checkbox" value="${c.id}" ${state.conds.has(c.id) ? "checked" : ""} />
-        <span>${c.label} <small style="color:var(--muted)">(${c.shortLabel})</small></span><span class="count-muted">${c.bookCount}</span></label>`
+        <span>${c.label} <small>(${c.shortLabel})</small></span><span class="count-muted">${c.bookCount}</span></label>`
     )
   );
 }
@@ -125,18 +127,18 @@ const conditionLabel = (id: string) => conditions.find((c) => c.id === id)?.labe
 
 function renderHeading() {
   let title = "Tất cả sách";
-  let sub = "Mỗi cuốn sách đều đã được kiểm định tình trạng và làm sạch. Phần lớn chỉ có một bản duy nhất.";
+  let sub = "Mỗi cuốn đã được làm sạch và ghi rõ tình trạng. Phần lớn chỉ có một bản.";
   if (state.wishlist) {
     title = "Sách bạn yêu thích";
-    sub = "Những cuốn bạn đã lưu lại. Sách cũ thường chỉ có một bản — đừng để lỡ nhé.";
+    sub = "Những cuốn bạn đã lưu. Sách cũ thường chỉ có một bản, nên cuốn nào ưng thì đặt sớm.";
   } else if (state.q) title = `Kết quả cho “${state.q}”`;
   else if (state.cats.size === 1) title = categoryName([...state.cats][0]!);
-  else if (state.sort === "newest") title = "Sách mới về";
+  else if (state.sort === "newest") title = "Sách mới lên kệ";
 
   els.title.textContent = title;
   els.sub.textContent = sub;
   els.crumb.textContent = title;
-  document.title = `${title} — Sách Chuyền Tay`;
+  document.title = pageTitle(title);
 }
 
 const chip = (label: string, key: string, val = "") =>
@@ -184,7 +186,7 @@ function renderEmpty() {
       title: state.wishlist ? "Bạn chưa lưu cuốn sách nào" : "Không tìm thấy cuốn sách phù hợp",
       message: state.wishlist
         ? "Nhấn biểu tượng trái tim trên mỗi cuốn sách để lưu lại."
-        : "Thử bỏ bớt bộ lọc hoặc tìm với từ khoá khác nhé.",
+        : "Bỏ bớt bộ lọc, hoặc tìm bằng tên tác giả thay vì tên sách.",
       action: html`<a class="btn" href="shop.html">Xem tất cả sách</a>`,
       style: "grid-column:1/-1"
     })
@@ -346,16 +348,11 @@ els.more.addEventListener("click", (e) => {
 });
 onRetry(els.grid, () => void loadResults());
 
-// Bộ lọc dạng bottom-sheet trên di động
-byId("open-filters").addEventListener("click", () => {
-  els.filters.classList.add("is-open");
-  document.body.style.overflow = "hidden";
-});
+// Bộ lọc dạng bottom-sheet trên di động (overlay.ts lo giữ focus và phím Esc)
+const openFiltersBtn = byId("open-filters");
+openFiltersBtn.addEventListener("click", () => openOverlay(els.filters, openFiltersBtn));
 els.filters.addEventListener("click", (e) => {
-  if ((e.target as Element).closest("[data-close-filters]")) {
-    els.filters.classList.remove("is-open");
-    document.body.style.overflow = "";
-  }
+  if ((e.target as Element).closest("[data-close-filters]")) closeOverlay(els.filters);
 });
 
 // Đang xem danh sách yêu thích mà bỏ thích một cuốn → tải lại

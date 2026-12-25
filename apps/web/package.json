@@ -12,6 +12,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "@sct/shared": "*",
     "qrcode-generator": "^2.0.4",
     "zod": "^4.1.0"

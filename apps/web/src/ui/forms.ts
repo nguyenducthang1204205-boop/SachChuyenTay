@@ -90,7 +90,7 @@ export interface FieldOptions {
 export function textField(name: string, label: string, o: FieldOptions = {}): SafeHtml {
   const id = `f-${name}`;
   return html`<div class="field${o.full ? " full" : ""}">
-    <label for="${id}">${label}${o.required ? html` <span style="color:var(--accent)">*</span>` : null}</label>
+    <label for="${id}">${label}${o.required ? html` <span class="req" aria-hidden="true">*</span>` : null}</label>
     <input class="input" id="${id}" name="${name}" type="${o.type ?? "text"}" value="${o.value ?? ""}"
       placeholder="${o.placeholder ?? ""}" autocomplete="${o.autocomplete ?? "on"}"
       ${o.required ? "required" : ""} ${o.readonly ? "readonly" : ""} ${o.minlength ? html`minlength="${o.minlength}"` : null} />

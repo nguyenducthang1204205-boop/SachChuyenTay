@@ -38,6 +38,11 @@ const envSchema = z
           .filter(Boolean)
       ),
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    /** Địa chỉ công khai của web (không có "/" cuối), dùng cho sitemap. Trống → suy ra từ request. */
+    SITE_URL: z
+      .url()
+      .optional()
+      .transform((v) => v?.replace(/\/+$/, "")),
     WRITE_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(20),
 
     WELCOME_COUPON_CODE: z.string().trim().toUpperCase().default("CHUYENTAY10"),

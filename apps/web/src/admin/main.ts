@@ -2,6 +2,8 @@ import { loginSchema, type AdminUser } from "@sct/shared";
 import { ApiError } from "../api/http.js";
 import { byId } from "../lib/dom.js";
 import { html, mount } from "../lib/html.js";
+import { applyBrand, logoSrc } from "../layout/brand.js";
+import { brandStore } from "../stores/brand.store.js";
 import { liveValidation, setFieldError, validateForm } from "../ui/forms.js";
 import { icon, type IconName } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
@@ -45,16 +47,26 @@ const NAV: Array<{ path: string; label: string; icon: IconName; badge?: string }
 const root = byId("admin-root");
 let user: AdminUser | null = null;
 
+/** Logo + tên cửa hàng (Admin → Cài đặt); data-brand… để applyBrand cập nhật ngay khi vừa lưu. */
+function adminBrand(href: string, tag: string, size: number) {
+  const s = brandStore.get();
+  return html`<a class="brand" href="${href}"><img src="${logoSrc(s)}" alt="" width="${size}" height="${size}" data-brand-logo />
+    <span><span class="brand__name" data-brand="name">${s.name}</span><span class="brand__tag">${tag}</span></span></a>`;
+}
+
+applyBrand(brandStore.get());
+brandStore.subscribe(() => applyBrand(brandStore.get()));
+void brandStore.load();
+
 /* ---------- Đăng nhập ---------- */
 
 function renderLogin(message?: string) {
-  document.title = "Đăng nhập quản trị — Sách Chuyền Tay";
+  document.title = `Đăng nhập quản trị | ${brandStore.get().name}`;
   mount(
     root,
     html`<div class="adm-login">
       <div class="adm-login__box">
-        <a class="brand" href="index.html"><img src="/assets/img/logo.svg" alt="" width="40" height="40" />
-          <span><span class="brand__name">Sách Chuyền Tay</span><span class="brand__tag">Khu vực quản trị</span></span></a>
+        ${adminBrand("index.html", "Khu vực quản trị", 40)}
         <div><h1>Đăng nhập</h1>${message ? html`<p class="adm-help" style="margin-top:6px">${message}</p>` : null}</div>
         <form id="login-form" novalidate>
           <div class="field"><label for="l-email">Email</label>
@@ -105,8 +117,7 @@ function renderShell() {
     root,
     html`<div class="adm">
       <aside class="adm-side">
-        <a class="brand" href="#/"><img src="/assets/img/logo.svg" alt="" width="36" height="36" />
-          <span><span class="brand__name">Sách Chuyền Tay</span><span class="brand__tag">Quản trị</span></span></a>
+        ${adminBrand("#/", "Quản trị", 36)}
         <nav class="adm-nav" aria-label="Quản trị">
           ${NAV.map(
             (n) =>
