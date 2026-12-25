@@ -3,235 +3,184 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sách Chuyền Tay — Nhà sách cũ trực tuyến, đọc xanh sống chậm</title>
-  <meta name="description" content="Sách Chuyền Tay — mua bán sách cũ được tuyển chọn, làm sạch và kiểm định kỹ lưỡng. Giá chỉ từ 30% giá bìa, đổi trả 7 ngày, giao hàng toàn quốc.">
+  <title>Sách Chuyền Tay – Nhà sách cũ trực tuyến, sách đã kiểm tra từng trang</title>
+  <meta name="description" content="Mua sách cũ đã được làm sạch và ghi rõ tình trạng từng cuốn: văn học, kỹ năng, kinh tế, thiếu nhi. Giá từ 30% giá bìa, đổi trả 7 ngày, giao hàng toàn quốc.">
   <meta name="theme-color" content="#2f5d50">
-  <meta property="og:title" content="Sách Chuyền Tay — Nhà sách cũ có tâm">
-  <meta property="og:description" content="Mỗi cuốn sách xứng đáng có thêm một người đọc.">
+  <link rel="canonical" href="%VITE_SITE_URL%/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sách Chuyền Tay">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:url" content="%VITE_SITE_URL%/">
+  <meta property="og:title" content="Sách Chuyền Tay – Nhà sách cũ trực tuyến">
+  <meta property="og:description" content="Sách cũ đã làm sạch, ghi rõ tình trạng từng cuốn. Giá từ 30% giá bìa.">
+  <meta property="og:image" content="%VITE_SITE_URL%/assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap">
   <link rel="stylesheet" href="/src/styles/main.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Sách Chuyền Tay",
+    "url": "%VITE_SITE_URL%/",
+    "inLanguage": "vi",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": { "@type": "EntryPoint", "urlTemplate": "%VITE_SITE_URL%/shop.html?q={search_term_string}" },
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Bỏ qua đến nội dung chính</a>
   <div id="site-header"></div>
 
   <main id="main">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container hero__grid">
-        <div class="hero__content">
-          <span class="eyebrow"><i data-icon="leaf"></i> Nhà sách cũ · Đọc xanh, sống chậm</span>
-          <h1 class="hero__title">Mỗi cuốn sách xứng đáng có thêm <em>một người đọc</em>.</h1>
-          <p class="hero__lead">Sách Chuyền Tay tuyển chọn, làm sạch và kiểm định từng cuốn sách cũ để chúng tiếp tục hành trình — đến tay bạn với giá chỉ từ 30% giá bìa.</p>
-
+    <!-- Kệ sách: gáy sách thật từ kho, mỗi gáy dẫn tới trang của cuốn đó -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__intro">
+        <div>
+          <h1 class="hero__title" id="hero-title">Sách cũ, đã kiểm tra từng trang.</h1>
+        </div>
+        <div>
+          <p class="hero__lead">Mỗi cuốn được làm sạch, ghi rõ tình trạng và chỉ có một vài bản. Giá từ 30% giá bìa.</p>
           <form class="hero-search" action="shop.html" role="search">
             <i data-icon="search"></i>
             <label class="visually-hidden" for="hero-q">Tìm sách</label>
-            <input id="hero-q" name="q" type="search" placeholder="Bạn đang tìm cuốn sách nào?" autocomplete="off">
+            <input id="hero-q" name="q" type="search" placeholder="Tên sách hoặc tác giả" autocomplete="off">
             <button class="btn" type="submit">Tìm sách</button>
           </form>
-          <div class="hero__tags">
-            <span>Tìm nhiều:</span>
+          <p class="hero__tags">
+            <span>Hay được tìm:</span>
             <a href="shop.html?q=Nguyễn Nhật Ánh">Nguyễn Nhật Ánh</a>
             <a href="shop.html?q=Murakami">Murakami</a>
             <a href="shop.html?cat=kynang">Kỹ năng sống</a>
             <a href="shop.html?cat=thieunhi">Thiếu nhi</a>
-          </div>
-
-          <div class="hero__stats">
-            <div><strong>12.000+</strong><span>đầu sách trên kệ</span></div>
-            <div><strong>8.500+</strong><span>độc giả tin chọn</span></div>
-            <div><strong>4,9★</strong><span>đánh giá trung bình</span></div>
-          </div>
+          </p>
         </div>
+      </div>
 
-        <div class="hero__visual" aria-hidden="true">
-          <div class="float-card float-card--a">
-            <span class="float-card__icon"><i data-icon="shield"></i></span>
-            <div><strong>Kiểm định 20 điểm</strong><span>Từng trang, từng gáy sách</span></div>
-          </div>
-          <div class="float-card float-card--b">
-            <span class="float-card__icon"><i data-icon="tag"></i></span>
-            <div><strong>Tiết kiệm đến 70%</strong><span>So với giá bìa</span></div>
-          </div>
-          <div class="hero-stack" id="hero-stack"></div>
-          <div class="hero-shelf"></div>
-        </div>
+      <div class="shelf-wrap">
+        <ul class="shelf" id="hero-shelf" aria-label="Sách mới lên kệ" aria-busy="true"></ul>
+        <div class="shelf__board" aria-hidden="true"></div>
+      </div>
+      <div class="container hero__shelf-note">
+        <p class="hero__facts" id="hero-facts" aria-live="polite"></p>
+        <a class="link-more" href="shop.html?sort=newest">Xem cả kệ sách mới</a>
       </div>
     </section>
 
-    <!-- TRUST -->
-    <section class="trust" aria-label="Cam kết của chúng tôi">
+    <section class="trust" aria-label="Cam kết khi mua sách">
       <div class="container">
-        <div class="trust__item"><span class="trust__icon"><i data-icon="shield"></i></span><div><strong>Kiểm định kỹ lưỡng</strong><span>20 tiêu chí cho mỗi cuốn sách</span></div></div>
-        <div class="trust__item"><span class="trust__icon"><i data-icon="refresh"></i></span><div><strong>Đổi trả 7 ngày</strong><span>Sai mô tả? Hoàn tiền 100%</span></div></div>
-        <div class="trust__item"><span class="trust__icon"><i data-icon="truck"></i></span><div><strong>Giao toàn quốc</strong><span>Miễn phí đơn từ 300.000₫</span></div></div>
-        <div class="trust__item"><span class="trust__icon"><i data-icon="leaf"></i></span><div><strong>Đóng gói xanh</strong><span>Giấy kraft, không túi ni-lông</span></div></div>
+        <div class="trust__item"><i data-icon="shield"></i><div><strong>Kiểm tra 20 tiêu chí</strong><span>Gáy, trang, ghi chú, ẩm mốc</span></div></div>
+        <div class="trust__item"><i data-icon="refresh"></i><div><strong>Đổi trả trong 7 ngày</strong><span>Sai mô tả thì hoàn tiền 100%</span></div></div>
+        <div class="trust__item"><i data-icon="truck"></i><div><strong>Giao toàn quốc</strong><span data-shipping-policy></span></div></div>
+        <div class="trust__item"><i data-icon="package"></i><div><strong>Bọc giấy kraft</strong><span>Không dùng túi ni-lông</span></div></div>
       </div>
     </section>
 
-    <!-- CATEGORIES -->
-    <section class="section">
+    <section class="section" aria-labelledby="toc-title">
+      <div class="container toc-layout">
+        <div>
+          <h2 class="section-title" id="toc-title">Tìm theo thể loại</h2>
+          <p class="section-sub">Số bên phải là số đầu sách đang có trên kệ.</p>
+        </div>
+        <ol class="toc" id="cat-grid"></ol>
+      </div>
+    </section>
+
+    <section class="section section--alt" aria-labelledby="new-title">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head">
           <div>
-            <span class="eyebrow">Khám phá theo thể loại</span>
-            <h2 class="section-title">Mỗi kệ sách, <em>một thế giới</em></h2>
+            <h2 class="section-title" id="new-title">Mới lên kệ</h2>
+            <p class="section-sub">Phần lớn sách cũ chỉ có một bản. Cuốn bạn thấy hôm nay có thể đã có người mua vào ngày mai.</p>
           </div>
-          <a class="link-arrow" href="shop.html">Xem tất cả sách <i data-icon="arrow"></i></a>
-        </div>
-        <div class="cat-grid reveal" id="cat-grid"></div>
-      </div>
-    </section>
-
-    <!-- NEW ARRIVALS -->
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">Vừa lên kệ</span>
-            <h2 class="section-title">Sách mới về <em>tuần này</em></h2>
-            <p class="section-sub">Sách cũ thường chỉ có một bản — cuốn bạn thích hôm nay có thể đã được chuyền tay vào ngày mai.</p>
-          </div>
-          <div class="tabs" role="tablist" aria-label="Lọc sách mới về" id="new-tabs">
-            <button class="tab is-active" role="tab" aria-selected="true" data-filter="all">Tất cả</button>
-            <button class="tab" role="tab" aria-selected="false" data-filter="van-hoc">Văn học</button>
-            <button class="tab" role="tab" aria-selected="false" data-filter="kynang">Kỹ năng</button>
-            <button class="tab" role="tab" aria-selected="false" data-filter="thieunhi">Thiếu nhi</button>
+          <div class="tabs" role="group" aria-label="Lọc sách mới theo thể loại" id="new-tabs">
+            <button class="tab" type="button" aria-pressed="true" data-filter="all">Tất cả</button>
+            <button class="tab" type="button" aria-pressed="false" data-filter="van-hoc">Văn học</button>
+            <button class="tab" type="button" aria-pressed="false" data-filter="kynang">Kỹ năng</button>
+            <button class="tab" type="button" aria-pressed="false" data-filter="thieunhi">Thiếu nhi</button>
           </div>
         </div>
         <div class="book-grid" id="new-grid" aria-live="polite"></div>
-        <div style="text-align:center;margin-top:44px">
-          <a class="btn btn--ghost btn--lg" href="shop.html?sort=newest">Xem tất cả sách mới <i data-icon="arrow"></i></a>
+      </div>
+    </section>
+
+    <section class="band" aria-label="Bán sách và sách hiếm">
+      <div class="container split">
+        <div class="split__item">
+          <h2>Tủ sách đầy? Bán lại cho chúng tôi.</h2>
+          <p>Gửi danh sách sách, nhận báo giá trong 24 giờ. Chúng tôi đến nhận sách tại nhà ở TP.HCM và Hà Nội, không thu phí.</p>
+          <a class="btn btn--accent" href="sell.html">Định giá sách của bạn</a>
+        </div>
+        <div class="split__item">
+          <h2>Góc sách hiếm</h2>
+          <p>Bản in cũ, bản in đầu và sách đã tuyệt bản. Mỗi cuốn chỉ có một bản.</p>
+          <a class="btn btn--light" href="shop.html?q=hiếm">Xem sách hiếm</a>
         </div>
       </div>
     </section>
 
-    <!-- PROMOS -->
-    <section class="section">
-      <div class="container promo-grid">
-        <article class="promo promo--green reveal">
-          <span class="eyebrow"><i data-icon="wallet"></i> Bán sách cũ</span>
-          <h3>Tủ sách đầy? Đổi sách cũ thành tiền trong 48 giờ.</h3>
-          <p>Gửi danh sách, nhận báo giá minh bạch và để chúng tôi đến tận nơi nhận sách — hoàn toàn miễn phí.</p>
-          <a class="btn btn--light" href="sell.html">Định giá sách của bạn <i data-icon="arrow"></i></a>
-          <div class="promo__art" id="promo-art-1" aria-hidden="true"></div>
-        </article>
-        <article class="promo promo--ink reveal">
-          <span class="eyebrow"><i data-icon="sparkles"></i> Góc sách hiếm</span>
-          <h3>Những bản in xưa, bản đầu tiên và sách đã tuyệt bản.</h3>
-          <p>Dành cho người sưu tầm: mỗi cuốn đều có câu chuyện riêng và chỉ duy nhất một bản.</p>
-          <a class="btn btn--accent" href="shop.html?q=hiếm">Khám phá góc sách hiếm <i data-icon="arrow"></i></a>
-          <div class="promo__art" id="promo-art-2" aria-hidden="true"></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- BESTSELLERS -->
-    <section class="section section--alt">
+    <section class="section" aria-labelledby="best-title">
       <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">Được yêu thích nhất</span>
-            <h2 class="section-title">Những cuốn sách <em>ai cũng nhắc</em></h2>
-          </div>
-          <a class="link-arrow" href="shop.html?sort=rating">Xem bảng xếp hạng <i data-icon="arrow"></i></a>
+        <div class="section-head">
+          <h2 class="section-title" id="best-title">Nhà sách gợi ý</h2>
+          <a class="link-more" href="shop.html">Xem thêm sách nổi bật</a>
         </div>
         <div class="book-grid" id="best-grid"></div>
       </div>
     </section>
 
-    <!-- CONDITION GUIDE -->
-    <section class="section" id="tinh-trang">
+    <section class="section section--alt" id="tinh-trang" aria-labelledby="cond-title">
       <div class="container">
-        <div class="section-head section-head--center reveal">
-          <span class="eyebrow">Minh bạch tình trạng</span>
-          <h2 class="section-title">Bạn biết chính xác <em>mình nhận được gì</em></h2>
-          <p class="section-sub">Mỗi cuốn sách được phân loại theo 3 mức tình trạng rõ ràng, kèm ghi chú chi tiết từ người kiểm định.</p>
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="cond-title">Ba mức tình trạng</h2>
+            <p class="section-sub">Mỗi cuốn được xếp vào một mức, kèm ghi chú của người kiểm tra về những gì bạn sẽ thấy khi mở sách.</p>
+          </div>
         </div>
         <div class="cond-grid" id="cond-grid"></div>
       </div>
     </section>
 
-    <!-- IMPACT -->
-    <section class="section impact" id="ve-chung-toi">
-      <div class="container">
-        <div class="reveal">
-          <span class="eyebrow">Về Sách Chuyền Tay</span>
-          <h2 class="section-title">Một cuốn sách, <em>nhiều cuộc đời</em>.</h2>
-          <p>Chúng tôi bắt đầu từ một kệ sách nhỏ và một niềm tin: tri thức nên được lưu chuyển, không nên phủ bụi. Mỗi cuốn sách được chuyền tay là một cây xanh được giữ lại và một người đọc mới được chạm tới.</p>
+    <section class="section" id="ve-chung-toi" aria-labelledby="about-title">
+      <div class="container about">
+        <div class="about__text">
+          <h2 class="section-title" id="about-title">Về <span data-brand="name">Sách Chuyền Tay</span></h2>
+          <p>Chúng tôi bắt đầu từ một kệ sách nhỏ và một ý nghĩ đơn giản: sách đọc xong nên đến tay người đọc tiếp, thay vì nằm phủ bụi. Chúng tôi mua lại sách cũ, chuẩn bị lại cẩn thận rồi đưa lên kệ với giá thấp hơn nhiều so với sách mới.</p>
+          <dl class="facts" id="facts">
+            <div><dt class="visually-hidden">Số đầu sách còn hàng</dt><dd><strong data-fact="books">…</strong><span>đầu sách còn hàng</span></dd></div>
+            <div><dt class="visually-hidden">Số thể loại</dt><dd><strong data-fact="categories">…</strong><span>thể loại</span></dd></div>
+            <div><dt class="visually-hidden">Thời gian đổi trả</dt><dd><strong>7</strong><span>ngày đổi trả nếu sai mô tả</span></dd></div>
+          </dl>
         </div>
-        <div class="impact__stats reveal">
-          <div class="impact__stat"><i data-icon="recycle"></i><strong data-count="36500">0</strong><span>cuốn sách đã được chuyền tay</span></div>
-          <div class="impact__stat"><i data-icon="leaf"></i><strong data-count="610">0</strong><span>cây xanh tiết kiệm (ước tính)</span></div>
-          <div class="impact__stat"><i data-icon="users"></i><strong data-count="8500">0</strong><span>độc giả trên khắp 63 tỉnh thành</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">Bán sách cho chúng tôi</span>
-            <h2 class="section-title">Chuyền tay sách cũ <em>chỉ 4 bước</em></h2>
-          </div>
-          <a class="btn" href="sell.html">Bắt đầu ngay <i data-icon="arrow"></i></a>
-        </div>
-        <div class="steps reveal">
-          <div class="step"><span class="step__icon"><i data-icon="camera"></i></span><h3>Gửi thông tin</h3><p>Chụp ảnh hoặc liệt kê tên sách qua form, Zalo hoặc Facebook.</p></div>
-          <div class="step"><span class="step__icon"><i data-icon="tag"></i></span><h3>Nhận báo giá</h3><p>Chúng tôi phản hồi giá thu mua minh bạch trong vòng 24 giờ.</p></div>
-          <div class="step"><span class="step__icon"><i data-icon="truck"></i></span><h3>Lấy sách tận nơi</h3><p>Miễn phí nhận sách tại nhà ở TP.HCM, Hà Nội — hoặc gửi bưu điện.</p></div>
-          <div class="step"><span class="step__icon"><i data-icon="wallet"></i></span><h3>Nhận tiền ngay</h3><p>Chuyển khoản trong 48 giờ hoặc đổi thành điểm mua sách +20%.</p></div>
+        <div>
+          <h3 class="section-title section-title--sm">Một cuốn sách được chuẩn bị thế nào</h3>
+          <ol class="steps steps--list">
+            <li class="step"><h4>Lau bìa, khử mùi</h4><p>Bìa và mép sách được lau sạch, sách được phơi khô và khử mùi.</p></li>
+            <li class="step"><h4>Kiểm tra 20 tiêu chí</h4><p>Gáy, trang, nếp gấp, ghi chú, vết ố, ẩm mốc đều được xem từng trang.</p></li>
+            <li class="step"><h4>Ghi rõ tình trạng</h4><p>Sách được xếp mức Như mới, Tốt hoặc Khá, kèm ghi chú cụ thể trên trang sách.</p></li>
+            <li class="step"><h4>Bọc giấy kraft</h4><p>Khi có người đặt, sách được bọc giấy kraft và chèn chống sốc trước khi gửi.</p></li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- TESTIMONIALS -->
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-head section-head--center reveal">
-          <span class="eyebrow">Độc giả nói gì</span>
-          <h2 class="section-title">Những người đã <em>nhận sách</em></h2>
+    <section class="section section--alt" aria-labelledby="nl-title">
+      <div class="container newsletter__box">
+        <div>
+          <h2 class="section-title" id="nl-title">Thư sách mới mỗi sáng thứ Sáu</h2>
+          <p>Những cuốn vừa lên kệ và sách hiếm mới về. Đăng ký lần đầu được tặng mã giảm 10%.</p>
         </div>
-        <div class="testi-grid">
-          <figure class="testi reveal">
-            <blockquote>Sách đến tay còn thơm mùi giấy, được bọc kraft cẩn thận kèm một tấm bookmark viết tay. Đúng là “sách cũ có tâm”.</blockquote>
-            <footer><span class="avatar" style="--av:#c8693a">TL</span><div><strong>Thu Linh</strong><span>Sinh viên, Hà Nội</span></div></footer>
-          </figure>
-          <figure class="testi reveal">
-            <blockquote>Tôi bán lại gần 200 cuốn sách của bố. Báo giá nhanh, rõ ràng, và tôi vui vì biết chúng sẽ đến với những người thật sự đọc.</blockquote>
-            <footer><span class="avatar" style="--av:#2f5d50">MK</span><div><strong>Minh Khoa</strong><span>Kỹ sư, TP. Hồ Chí Minh</span></div></footer>
-          </figure>
-          <figure class="testi reveal">
-            <blockquote>Phần mô tả tình trạng rất trung thực. Cuốn “Khá” mình mua có vài ghi chú bút chì đúng như ghi — còn thấy thú vị nữa.</blockquote>
-            <footer><span class="avatar" style="--av:#6a4a86">HA</span><div><strong>Hoàng Anh</strong><span>Giáo viên, Đà Nẵng</span></div></footer>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- NEWSLETTER -->
-    <section class="section newsletter" style="padding-top:88px">
-      <div class="container">
-        <div class="newsletter__box reveal">
-          <div>
-            <h2 class="section-title">Nhận thư “Sách mới lên kệ” mỗi sáng thứ Sáu</h2>
-            <p>Những cuốn hay vừa về, sách hiếm hiếm khi có, và mã giảm 10% cho đơn đầu tiên.</p>
-          </div>
-          <div>
-            <form class="newsletter-form" id="newsletter-form" novalidate>
-              <label class="visually-hidden" for="nl-email">Email của bạn</label>
-              <input id="nl-email" type="email" placeholder="Email của bạn" required>
-              <button class="btn" type="submit">Đăng ký <i data-icon="send"></i></button>
-            </form>
-            <p class="newsletter__note">Không spam. Huỷ đăng ký bất cứ lúc nào.</p>
-          </div>
+        <div>
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <label class="visually-hidden" for="nl-email">Email của bạn</label>
+            <input class="input" id="nl-email" type="email" placeholder="Email của bạn" autocomplete="email" required>
+            <button class="btn" type="submit">Đăng ký</button>
+          </form>
+          <p class="newsletter__note">Bạn có thể huỷ đăng ký bất cứ lúc nào.</p>
         </div>
       </div>
     </section>

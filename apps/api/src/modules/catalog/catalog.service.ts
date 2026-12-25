@@ -11,6 +11,7 @@ import {
 import { NotFoundError } from "../../core/errors.js";
 import { toBookDetail, toBookSummary, toCategory, toCondition } from "./catalog.mapper.js";
 import type { CatalogRepository } from "./catalog.repository.js";
+import { buildSitemap } from "./catalog.sitemap.js";
 
 /** Use-case của danh mục sách. Không biết gì về HTTP hay SQL. */
 export class CatalogService {
@@ -39,7 +40,7 @@ export class CatalogService {
 
   async getBook(id: number): Promise<BookDetail> {
     const row = await this.repo.findBookById(id);
-    if (!row) throw new NotFoundError("Không tìm thấy cuốn sách này — có thể nó đã được chuyền tay.", { bookId: id });
+    if (!row) throw new NotFoundError("Không tìm thấy cuốn sách này — có thể sách đã ngừng bán.", { bookId: id });
     return toBookDetail(row);
   }
 
@@ -56,5 +57,10 @@ export class CatalogService {
 
   async listConditions(): Promise<ListResponse<Condition>> {
     return { data: (await this.repo.listConditions()).map(toCondition) };
+  }
+
+  /** Sitemap XML: trang tĩnh, thể loại đang có sách, từng cuốn đang hiển thị. */
+  async sitemap(siteUrl: string): Promise<string> {
+    return buildSitemap(siteUrl, await this.repo.listPublishedBookStamps());
   }
 }

@@ -114,3 +114,25 @@ describe("Hạ tầng", () => {
     expect(res.body.requestId).toBe("test-request-123");
   });
 });
+
+describe("GET /sitemap.xml", () => {
+  it("liệt kê trang tĩnh, thể loại có sách và từng cuốn đang hiển thị", async () => {
+    const res = await ctx.http.get("/sitemap.xml").set("Host", "shop.test").expect(200);
+    expect(res.headers["content-type"]).toMatch(/application\/xml/);
+    const xml = res.text;
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(xml).toContain("<loc>http://shop.test/</loc>");
+    expect(xml).toContain("<loc>http://shop.test/shop.html?cat=vhvn</loc>");
+    expect(xml).toMatch(/<loc>http:\/\/shop\.test\/product\.html\?id=1<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+    expect(xml.match(/product\.html\?id=/g)).toHaveLength(24);
+  });
+});
+
+describe("GET /robots.txt", () => {
+  it("chặn trang riêng tư và trỏ tới sitemap theo địa chỉ site", async () => {
+    const res = await ctx.http.get("/robots.txt").set("Host", "shop.test").expect(200);
+    expect(res.headers["content-type"]).toMatch(/text\/plain/);
+    expect(res.text).toContain("Disallow: /admin.html");
+    expect(res.text).toContain("Sitemap: http://shop.test/sitemap.xml");
+  });
+});

@@ -69,7 +69,7 @@ type Opts = { req?: boolean; type?: string; ph?: string; full?: boolean; hint?: 
 
 function input(name: string, label: string, value: string | number | null | undefined, o: Opts = {}): SafeHtml {
   return html`<div class="field${o.full ? " full" : ""}">
-    <label for="f-${name}">${label}${o.req ? html` <span style="color:var(--accent)">*</span>` : null}</label>
+    <label for="f-${name}">${label}${o.req ? html` <span class="req" aria-hidden="true">*</span>` : null}</label>
     <input class="input" id="f-${name}" name="${name}" type="${o.type ?? "text"}" value="${value ?? ""}" placeholder="${o.ph ?? ""}"
       ${o.min !== undefined ? html`min="${o.min}"` : null} ${o.step !== undefined ? html`step="${o.step}"` : null} />
     ${o.hint ? html`<span class="hint">${o.hint}</span>` : null}
@@ -89,7 +89,7 @@ function select(
   options: Array<{ value: string; label: string }>,
   value: string
 ): SafeHtml {
-  return html`<div class="field"><label for="f-${name}">${label} <span style="color:var(--accent)">*</span></label>
+  return html`<div class="field"><label for="f-${name}">${label} <span class="req" aria-hidden="true">*</span></label>
     <select class="select" id="f-${name}" name="${name}">
       ${options.map((o) => html`<option value="${o.value}" ${o.value === value ? "selected" : ""}>${o.label}</option>`)}
     </select><span class="error"></span></div>`;

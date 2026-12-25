@@ -13,7 +13,7 @@ const stat = (label: string, value: string, iconName: IconName, note?: string, a
 
 export const orderRow = (o: AdminOrderSummary) =>
   html`<tr data-row-link="#/orders?open=${o.id}">
-    <td><span class="title">${o.code}</span></td>
+    <td><span class="title adm-code">${o.code}</span></td>
     <td>${o.customerName}<div class="muted">${o.phone}</div></td>
     <td class="num">${formatVnd(o.total)}</td>
     <td>${PAYMENT_METHOD_LABELS[o.paymentMethod]}<div style="margin-top:4px">${paymentPill(o.paymentStatus)}</div></td>
@@ -45,7 +45,7 @@ export async function dashboardView(root: HTMLElement) {
     <div class="adm-grid-2">
       <section>
         <div class="adm-head" style="margin-bottom:12px"><h2 class="adm-section-title" style="margin:0">Đơn hàng gần đây</h2>
-          <a class="link-arrow" href="#/orders">Tất cả đơn ${icon("arrow")}</a></div>
+          <a class="link-more" href="#/orders">Tất cả đơn</a></div>
         <div class="adm-table-wrap"><table class="adm-table">
           <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th class="num">Tổng</th><th>Thanh toán</th><th>Trạng thái</th><th>Thời gian</th></tr></thead>
           <tbody>${s.recentOrders.length ? s.recentOrders.map(orderRow) : tableEmpty(6, "Chưa có đơn hàng nào.")}</tbody>

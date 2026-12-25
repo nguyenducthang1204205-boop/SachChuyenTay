@@ -17,7 +17,7 @@
   "assets": {
     "directory": "apps/web/dist",
     // Chỉ các đường dẫn này chạy Worker; còn lại là file tĩnh (/shop → shop.html).
-    "run_worker_first": ["/api/*", "/health/*", "/images/*"]
+    "run_worker_first": ["/api/*", "/health/*", "/images/*", "/sitemap.xml", "/robots.txt"]
   },
 
   // Cấu hình không bí mật. Bí mật (nếu có) đặt bằng: npx wrangler secret put <TÊN>
@@ -26,6 +26,9 @@
     "LOG_LEVEL": "info",
     // Web và API cùng origin nên không cần CORS; liệt kê thêm domain khác nếu gọi API từ nơi khác.
     "CORS_ORIGINS": "",
+    // Địa chỉ công khai của site — nguồn duy nhất: API dùng cho /sitemap.xml, /robots.txt; khi build, web dùng cho
+    // canonical / Open Graph (vite.config.ts đọc từ đây). Dùng lại mã nguồn: đổi thành địa chỉ site của bạn.
+    "SITE_URL": "https://sachchuyentay.nguyenducthang1204205.workers.dev",
     // VNPay. Mã cửa hàng + khoá ký là secret (không nằm trong git):
     //   npx wrangler secret put VNPAY_TMN_CODE · npx wrangler secret put VNPAY_HASH_SECRET
     // Trang VNPay chuyển khách về sau khi thanh toán (đổi theo nếu gắn tên miền riêng).

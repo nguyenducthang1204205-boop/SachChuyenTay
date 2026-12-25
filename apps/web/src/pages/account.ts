@@ -29,6 +29,7 @@ import {
 } from "../ui/forms.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
+import { pill, type PillTone } from "../ui/pill.js";
 
 initAppShell();
 
@@ -42,16 +43,14 @@ const details = new Map<string, CustomerOrderDetail>();
 
 /* ---------- Nhãn trạng thái ---------- */
 
-const STATUS_TONE: Record<OrderStatus, string> = {
+const STATUS_TONE: Record<OrderStatus, PillTone> = {
   pending: "gold",
   confirmed: "blue",
   shipping: "blue",
   completed: "green",
   cancelled: "muted"
 };
-const PAY_TONE: Record<PaymentStatus, string> = { unpaid: "muted", paid: "green", failed: "red" };
-
-const pill = (label: string, tone: string) => html`<span class="status-pill status-pill--${tone}">${label}</span>`;
+const PAY_TONE: Record<PaymentStatus, PillTone> = { unpaid: "muted", paid: "green", failed: "red" };
 
 function paymentPill(o: CustomerOrderSummary): SafeHtml {
   // Đơn COD chưa giao: "chưa thanh toán" là bình thường — ghi rõ để khách không lo.
@@ -70,7 +69,7 @@ function orderDetail(d: CustomerOrderDetail): SafeHtml {
   return html`<div class="order-card__detail">
     ${d.bankTransfer ? bankTransferPanel(d.bankTransfer) : null}
     <dl class="order-dl">
-      <dt>Người nhận</dt><dd>${d.customerName} · ${d.phone}</dd>
+      <dt>Người nhận</dt><dd>${d.customerName}, ${d.phone}</dd>
       <dt>Địa chỉ</dt><dd>${d.address}</dd>
       ${d.note ? html`<dt>Ghi chú</dt><dd>${d.note}</dd>` : null}
       ${d.paidAt ? html`<dt>Thanh toán lúc</dt><dd>${formatDate(d.paidAt)}</dd>` : null}
@@ -104,7 +103,7 @@ function orderCard(o: CustomerOrderSummary): SafeHtml {
       <div class="order-card__pills">${pill(ORDER_STATUS_LABELS[o.status], STATUS_TONE[o.status])}${paymentPill(o)}</div>
     </header>
     <div class="order-card__meta">
-      <span>${o.itemCount} cuốn · ${PAYMENT_METHOD_LABELS[o.paymentMethod]}</span>
+      <span>${o.itemCount} cuốn, ${PAYMENT_METHOD_LABELS[o.paymentMethod]}</span>
       <strong>${formatVnd(o.total)}</strong>
     </div>
     ${notice ? html`<p class="order-card__notice">${icon("alert")} ${notice}</p>` : null}
@@ -129,8 +128,8 @@ function ordersSection(): SafeHtml {
         : emptyState({
             icon: "package",
             title: "Bạn chưa có đơn hàng nào",
-            message: "Những cuốn sách đang chờ được chuyền tay tới bạn.",
-            action: html`<a class="btn" href="shop.html">Khám phá cửa hàng ${icon("arrow")}</a>`,
+            message: "Những cuốn sách đang chờ bạn ở cửa hàng.",
+            action: html`<a class="btn" href="shop.html">Xem sách ở cửa hàng</a>`,
             style: "padding:48px 16px"
           })
     }

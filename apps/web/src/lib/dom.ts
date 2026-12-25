@@ -21,7 +21,7 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: numb
   };
 }
 
-/** Đặt meta description (SEO) cho trang được render phía client. */
-export function setMetaDescription(content: string) {
-  qs<HTMLMetaElement>('meta[name="description"]')?.setAttribute("content", content);
+/** Đặt nội dung thẻ meta (SEO) cho trang render phía client: `setMeta("description", …)`, `setMeta("og:title", …)`. */
+export function setMeta(key: string, content: string) {
+  qs<HTMLMetaElement>(`meta[name="${key}"], meta[property="${key}"]`)?.setAttribute("content", content);
 }

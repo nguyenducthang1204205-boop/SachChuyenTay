@@ -6,6 +6,7 @@ import { icon } from "../../ui/icons.js";
 import { toast } from "../../ui/toast.js";
 import { adminApi } from "../admin.api.js";
 import { pageHead, toastError } from "../admin.ui.js";
+import { storeSettingsSection } from "./store-settings.js";
 
 /** Vài giá trị đơn mẫu để quản trị thấy ngay phí sẽ tính thế nào. */
 const SAMPLE_SUBTOTALS = [80_000, 200_000, 350_000, 600_000];
@@ -20,9 +21,14 @@ export async function settingsView(root: HTMLElement) {
   document.title = "Cài đặt — Quản trị";
   mount(
     root,
-    html`${pageHead("Cài đặt", "Phí giao hàng áp dụng cho các đơn đặt từ bây giờ — đơn đã đặt giữ nguyên phí cũ.")}
-    <section class="adm-card adm-settings" data-wrap><p class="adm-help">Đang tải…</p></section>`
+    html`${pageHead("Cài đặt", "Thông tin cửa hàng và phí giao hàng.")}
+    <div class="adm-settings-grid">
+      <section class="adm-card adm-settings" data-store><p class="adm-help">Đang tải…</p></section>
+      <section class="adm-card adm-settings" data-wrap><p class="adm-help">Đang tải…</p></section>
+    </div>`
   );
+  const store = storeSettingsSection(root.querySelector<HTMLElement>("[data-store]")!);
+  store.catch(() => undefined); // lỗi (nếu có) vẫn được ném lại ở "await store" cuối hàm
   const wrap = root.querySelector<HTMLElement>("[data-wrap]")!;
   let current: ShippingSettings = await adminApi.settings.shipping();
 
@@ -31,6 +37,7 @@ export async function settingsView(root: HTMLElement) {
     mount(
       wrap,
       html`<h2>${icon("truck")} Phí giao hàng</h2>
+      <p class="adm-help">Áp dụng cho các đơn đặt từ bây giờ; đơn đã đặt giữ nguyên phí cũ.</p>
       <form id="ship-form" novalidate class="adm-settings__form">
         <div class="field"><label for="s-fee">Phí giao hàng đồng giá (đ)</label>
           <input class="input" id="s-fee" name="shippingFee" inputmode="numeric" value="${s.shippingFee}" />
@@ -118,4 +125,5 @@ export async function settingsView(root: HTMLElement) {
   });
 
   render(current);
+  await store;
 }

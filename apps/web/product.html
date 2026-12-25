@@ -7,9 +7,12 @@
   <meta name="description" content="Thông tin chi tiết, tình trạng và giá của sách cũ tại Sách Chuyền Tay.">
   <meta name="theme-color" content="#2f5d50">
   <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap">
+  <link rel="canonical" href="%VITE_SITE_URL%/shop.html" id="canonical">
+  <meta property="og:title" content="Sách Chuyền Tay">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sách Chuyền Tay">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="%VITE_SITE_URL%/assets/img/og-image.png">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body data-page="product">
@@ -19,14 +22,11 @@
   <main id="main">
     <div class="container" id="product-root"></div>
 
-    <section class="section section--alt" id="related-wrap">
+    <section class="section section--alt" id="related-wrap" aria-labelledby="related-title">
       <div class="container">
         <div class="section-head">
-          <div>
-            <span class="eyebrow">Có thể bạn cũng thích</span>
-            <h2 class="section-title">Cùng kệ <em>với cuốn này</em></h2>
-          </div>
-          <a class="link-arrow" id="related-link" href="shop.html">Xem thêm <i data-icon="arrow"></i></a>
+          <h2 class="section-title" id="related-title">Cùng thể loại</h2>
+          <a class="link-more" id="related-link" href="shop.html">Xem thêm sách cùng thể loại</a>
         </div>
         <div class="book-grid" id="related-grid"></div>
       </div>

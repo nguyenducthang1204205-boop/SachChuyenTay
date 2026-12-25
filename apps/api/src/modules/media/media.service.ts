@@ -1,15 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { COVER_IMAGE_PATH_PREFIX, type UploadedImage } from "@sct/shared";
+import { BRAND_IMAGE_PATH_PREFIX, COVER_IMAGE_PATH_PREFIX, type UploadedImage } from "@sct/shared";
 import { PayloadTooLargeError, ValidationError } from "../../core/errors.js";
 import type { Logger } from "../../core/logger.js";
 import type { ObjectStorage, StoredObject } from "../../core/storage/object-storage.js";
 import { detectImageType, IMAGE_EXTENSIONS } from "./image-type.js";
 
-/** Nhóm ảnh: bìa sách (công khai) và ảnh khách gửi kèm yêu cầu thu mua (chỉ quản trị xem). */
-export type MediaKind = "covers" | "buyback";
+/** Nhóm ảnh: bìa sách, logo cửa hàng (công khai) và ảnh khách gửi kèm yêu cầu thu mua (chỉ quản trị xem). */
+export type MediaKind = "covers" | "brand" | "buyback";
+
+/** Nhóm ảnh ai cũng xem được qua /images/… */
+const PUBLIC_KINDS = ["covers/", "brand/"] as const;
+export const isPublicMediaKey = (key: string) => PUBLIC_KINDS.some((p) => key.startsWith(p));
 
 /** Khoá do hệ thống sinh: <nhóm>/<năm>/<tháng>/<uuid>.<đuôi> — mọi khoá khác đều bị từ chối. */
-const KEY_PATTERN = /^(covers|buyback)\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(webp|jpg|png)$/;
+const KEY_PATTERN = /^(covers|brand|buyback)\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(webp|jpg|png)$/;
 
 export const isMediaKey = (key: string) => KEY_PATTERN.test(key);
 
@@ -42,9 +46,9 @@ export class MediaService {
     return { key, url: this.urlOf(key), contentType, size: bytes.byteLength };
   }
 
-  /** Bìa sách có URL công khai; ảnh thu mua đi qua API quản trị. */
+  /** Bìa sách và logo có URL công khai; ảnh thu mua đi qua API quản trị. */
   urlOf(key: string): string {
-    return key.startsWith("covers/") ? `/images/${key}` : `/api/v1/admin/media/${key}`;
+    return isPublicMediaKey(key) ? `/images/${key}` : `/api/v1/admin/media/${key}`;
   }
 
   async get(key: string): Promise<StoredObject | null> {
@@ -65,5 +69,10 @@ export class MediaService {
   /** Xoá ảnh bìa theo URL, nếu đó là ảnh do hệ thống lưu (bỏ qua URL bên ngoài). */
   async discardCover(url: string | null | undefined): Promise<void> {
     if (url?.startsWith(COVER_IMAGE_PATH_PREFIX)) await this.discard([url.slice("/images/".length)]);
+  }
+
+  /** Xoá logo cũ theo URL (chỉ logo do hệ thống lưu). */
+  async discardBrandImage(url: string | null | undefined): Promise<void> {
+    if (url?.startsWith(BRAND_IMAGE_PATH_PREFIX)) await this.discard([url.slice("/images/".length)]);
   }
 }

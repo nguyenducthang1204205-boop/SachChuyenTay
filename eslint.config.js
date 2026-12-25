@@ -11,7 +11,6 @@ export default tseslint.config(
       "**/.data/**",
       "**/.wrangler/**",
       "**/coverage/**",
-      "_legacy-static/**",
       "apps/api/src/db/migrations/**"
     ]
   },

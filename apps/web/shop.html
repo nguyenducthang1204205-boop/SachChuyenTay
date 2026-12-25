@@ -7,9 +7,11 @@
   <meta name="description" content="Duyệt hàng nghìn đầu sách cũ đã được kiểm định: văn học, kỹ năng, kinh tế, thiếu nhi, khoa học, công nghệ. Lọc theo thể loại, tình trạng và giá.">
   <meta name="theme-color" content="#2f5d50">
   <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap">
+  <meta property="og:title" content="Cửa hàng sách cũ – Sách Chuyền Tay">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sách Chuyền Tay">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="%VITE_SITE_URL%/assets/img/og-image.png">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body data-page="shop">
@@ -23,7 +25,7 @@
           <a href="index.html">Trang chủ</a><i data-icon="chevronRight"></i><span aria-current="page" id="crumb-current">Cửa hàng</span>
         </nav>
         <h1 id="shop-title">Tất cả sách</h1>
-        <p id="shop-sub">Mỗi cuốn sách đều đã được kiểm định tình trạng và làm sạch. Phần lớn chỉ có một bản duy nhất.</p>
+        <p id="shop-sub">Mỗi cuốn đã được làm sạch và ghi rõ tình trạng. Phần lớn chỉ có một bản.</p>
       </div>
     </section>
 
@@ -34,7 +36,7 @@
         <div class="filters__panel">
           <div class="filters__head">
             <h2>Bộ lọc</h2>
-            <button class="icon-btn" type="button" aria-label="Đóng bộ lọc" data-close-filters><i data-icon="x"></i></button>
+            <button class="icon-btn" type="button" aria-label="Đóng bộ lọc" data-close-filters data-autofocus><i data-icon="x"></i></button>
           </div>
 
           <div class="filter-group">
@@ -46,14 +48,14 @@
             <div id="f-conds"></div>
           </div>
           <div class="filter-group">
-            <h3>Giá tối đa: <span class="range-value" id="f-price-val"></span></h3>
-            <input class="range" type="range" id="f-price" min="20000" max="250000" step="5000" aria-label="Giá tối đa">
+            <h3 id="f-price-label">Giá tối đa: <span class="range-value" id="f-price-val"></span></h3>
+            <input class="range" type="range" id="f-price" min="20000" max="250000" step="5000" aria-labelledby="f-price-label">
             <div class="range-labels"><span>20.000₫</span><span>250.000₫</span></div>
           </div>
           <div class="filter-group">
             <label class="toggle"><span>Chỉ hiện sách còn hàng</span><input type="checkbox" id="f-stock"></label>
           </div>
-          <div class="filter-group" style="border:0">
+          <div class="filter-group filter-group--plain">
             <button class="btn btn--ghost btn--block btn--sm" type="button" id="f-reset">Xoá tất cả bộ lọc</button>
           </div>
           <div class="filters__apply">
@@ -67,15 +69,14 @@
         <div class="shop-toolbar">
           <p class="shop-toolbar__count" id="result-count" aria-live="polite"></p>
           <div class="shop-toolbar__right">
-            <button class="btn btn--ghost btn--sm filter-toggle" type="button" id="open-filters"><i data-icon="filter"></i> Bộ lọc</button>
+            <button class="btn btn--ghost btn--sm filter-toggle" type="button" id="open-filters" aria-controls="filters" aria-expanded="false"><i data-icon="filter"></i> Bộ lọc</button>
             <label class="visually-hidden" for="sort">Sắp xếp</label>
             <select class="select" id="sort">
               <option value="featured">Nổi bật</option>
               <option value="newest">Mới về</option>
-              <option value="price-asc">Giá: thấp → cao</option>
-              <option value="price-desc">Giá: cao → thấp</option>
+              <option value="price-asc">Giá thấp đến cao</option>
+              <option value="price-desc">Giá cao đến thấp</option>
               <option value="discount">Tiết kiệm nhiều nhất</option>
-              <option value="rating">Đánh giá cao</option>
             </select>
           </div>
         </div>

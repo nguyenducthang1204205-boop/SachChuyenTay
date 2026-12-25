@@ -4,6 +4,7 @@ import { ApiError } from "../api/http.js";
 import { html, type HtmlValue, type SafeHtml } from "../lib/html.js";
 import { icon } from "../ui/icons.js";
 import { toast } from "../ui/toast.js";
+import { pill, type PillTone } from "../ui/pill.js";
 
 /** Các mảnh giao diện dùng chung cho mọi màn hình quản trị. */
 
@@ -17,8 +18,8 @@ export function pageHead(title: string, sub?: HtmlValue, actions?: HtmlValue): S
   </div>`;
 }
 
-type Tone = "green" | "gold" | "blue" | "orange" | "red" | "muted";
-export const pill = (label: string, tone: Tone) => html`<span class="pill pill--${tone}">${label}</span>`;
+type Tone = PillTone;
+export { pill };
 
 const ORDER_TONE: Record<OrderStatus, Tone> = {
   pending: "orange",
@@ -47,8 +48,8 @@ export function pager(meta: PageMeta): SafeHtml {
   return html`<div class="adm-pager">
     <span>Hiển thị ${from}–${to} / ${meta.total}</span>
     <div class="adm-pager__btns">
-      <button class="btn btn--ghost btn--sm" type="button" data-goto-page="${meta.page - 1}" ${meta.page <= 1 ? "disabled" : ""}>← Trước</button>
-      <button class="btn btn--ghost btn--sm" type="button" data-goto-page="${meta.page + 1}" ${meta.page >= meta.totalPages ? "disabled" : ""}>Sau →</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-goto-page="${meta.page - 1}" ${meta.page <= 1 ? "disabled" : ""}>Trang trước</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-goto-page="${meta.page + 1}" ${meta.page >= meta.totalPages ? "disabled" : ""}>Trang sau</button>
     </div>
   </div>`;
 }

@@ -1,8 +1,8 @@
-import { COVER_IMAGE_MAX_BYTES, IMAGE_TYPES } from "@sct/shared";
+import { BRAND_IMAGE_MAX_BYTES, COVER_IMAGE_MAX_BYTES, IMAGE_TYPES } from "@sct/shared";
 import express, { Router, type Response } from "express";
 import { NotFoundError } from "../../core/errors.js";
 import type { StoredObject } from "../../core/storage/object-storage.js";
-import type { MediaService } from "./media.service.js";
+import { isPublicMediaKey, type MediaService } from "./media.service.js";
 
 const keyOf = (splat: unknown) => (Array.isArray(splat) ? splat.join("/") : String(splat ?? ""));
 
@@ -12,12 +12,12 @@ function sendObject(res: Response, obj: StoredObject, cacheControl: string) {
   res.send(Buffer.from(obj.body.buffer, obj.body.byteOffset, obj.body.byteLength));
 }
 
-/** GET /images/covers/... — ảnh bìa công khai. Khoá là UUID không đổi nên cache vĩnh viễn. */
+/** GET /images/covers/… và /images/brand/… — ảnh bìa và logo công khai. Khoá là UUID không đổi nên cache vĩnh viễn. */
 export function publicImageRoutes(media: MediaService): Router {
   const router = Router();
   router.get("/*key", async (req, res) => {
     const key = keyOf(req.params.key);
-    const obj = key.startsWith("covers/") ? await media.get(key) : null;
+    const obj = isPublicMediaKey(key) ? await media.get(key) : null;
     if (!obj) throw new NotFoundError("Không tìm thấy ảnh.");
     sendObject(res, obj, "public, max-age=31536000, immutable");
   });
@@ -35,6 +35,16 @@ export function mediaAdminRoutes(media: MediaService): Router {
     async (req, res) => {
       const body = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : undefined;
       res.status(201).json(await media.store("covers", body, { maxBytes: COVER_IMAGE_MAX_BYTES }));
+    }
+  );
+
+  // Logo cửa hàng — cùng cách gửi như ảnh bìa. Lưu vào cài đặt ở PUT /admin/settings/store.
+  router.post(
+    "/uploads/logo",
+    express.raw({ type: [...IMAGE_TYPES], limit: BRAND_IMAGE_MAX_BYTES }),
+    async (req, res) => {
+      const body = Buffer.isBuffer(req.body) ? new Uint8Array(req.body) : undefined;
+      res.status(201).json(await media.store("brand", body, { maxBytes: BRAND_IMAGE_MAX_BYTES }));
     }
   );
 

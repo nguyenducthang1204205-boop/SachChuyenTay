@@ -17,6 +17,7 @@ import {
   type CustomerOrderSummary,
   type ListResponse,
   type ShippingSettings,
+  type StoreSettings,
   type OrderConfirmation,
   type Paginated,
   type PaymentRedirect,
@@ -76,7 +77,8 @@ export const accountApi = {
 };
 
 export const settingsApi = {
-  shipping: () => request<ShippingSettings>("/settings/shipping")
+  shipping: () => request<ShippingSettings>("/settings/shipping"),
+  store: () => request<StoreSettings>("/settings/store")
 };
 
 export const paymentApi = {

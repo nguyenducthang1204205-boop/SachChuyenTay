@@ -7,9 +7,13 @@
   <meta name="description" content="Bán hoặc ký gửi sách cũ cho Sách Chuyền Tay: định giá minh bạch trong 24 giờ, nhận sách tận nơi, thanh toán trong 48 giờ.">
   <meta name="theme-color" content="#2f5d50">
   <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap">
+  <link rel="canonical" href="%VITE_SITE_URL%/sell.html">
+  <meta property="og:url" content="%VITE_SITE_URL%/sell.html">
+  <meta property="og:title" content="Bán sách cũ cho Sách Chuyền Tay">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sách Chuyền Tay">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="%VITE_SITE_URL%/assets/img/og-image.png">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body data-page="sell">
@@ -24,19 +28,18 @@
           <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="index.html">Trang chủ</a><i data-icon="chevronRight"></i><span aria-current="page">Bán sách cũ</span>
           </nav>
-          <span class="eyebrow" style="margin-top:24px"><i data-icon="recycle"></i> Chuyền tay sách cũ</span>
-          <h1>Sách cũ của bạn,<br><em>hành trình mới</em> của người khác.</h1>
-          <p>Đừng để sách phủ bụi trên kệ. Chúng tôi thu mua và nhận ký gửi sách cũ với giá minh bạch — nhanh, gọn và hoàn toàn miễn phí vận chuyển.</p>
+          <h1>Bán sách cũ, nhận tiền trong 48 giờ.</h1>
+          <p>Chúng tôi mua lại và nhận ký gửi sách cũ. Bạn gửi danh sách, chúng tôi báo giá từng cuốn và đến nhận sách, không thu phí vận chuyển.</p>
           <ul class="sell-hero__list">
             <li><i data-icon="check"></i> Báo giá trong vòng 24 giờ</li>
-            <li><i data-icon="check"></i> Nhận sách tận nhà tại TP.HCM &amp; Hà Nội</li>
-            <li><i data-icon="check"></i> Thanh toán trong 48 giờ hoặc nhận điểm mua sách +20%</li>
+            <li><i data-icon="check"></i> Nhận sách tận nhà tại TP.HCM và Hà Nội</li>
+            <li><i data-icon="check"></i> Nhận tiền chuyển khoản, hoặc điểm mua sách cộng thêm 20%</li>
           </ul>
         </div>
 
         <div class="estimator" id="estimator">
           <h2>Ước tính giá thu mua</h2>
-          <p>Chọn thông tin gần đúng — kết quả chỉ mang tính tham khảo.</p>
+          <p>Chọn thông tin gần đúng. Giá chính thức có sau khi chúng tôi xem sách.</p>
           <form id="est-form" novalidate>
             <div class="field">
               <label for="est-cat">Thể loại sách</label>
@@ -65,7 +68,7 @@
               <strong id="est-out">—</strong>
               <small id="est-credit"></small>
             </div>
-            <a class="btn btn--accent btn--block btn--lg" href="#sell-form-wrap">Gửi yêu cầu định giá <i data-icon="arrow"></i></a>
+            <a class="btn btn--accent btn--block btn--lg" href="#sell-form-wrap">Gửi yêu cầu định giá</a>
           </form>
         </div>
       </div>
@@ -74,16 +77,15 @@
     <!-- HOW -->
     <section class="section">
       <div class="container">
-        <div class="section-head section-head--center">
-          <span class="eyebrow">Quy trình đơn giản</span>
-          <h2 class="section-title">Từ kệ sách của bạn <em>đến tay người đọc mới</em></h2>
+        <div class="section-head">
+          <h2 class="section-title">Bán sách gồm bốn bước</h2>
         </div>
-        <div class="steps">
-          <div class="step"><span class="step__icon"><i data-icon="camera"></i></span><h3>Gửi thông tin</h3><p>Điền form bên dưới, kèm danh sách hoặc ảnh chụp gáy sách.</p></div>
-          <div class="step"><span class="step__icon"><i data-icon="tag"></i></span><h3>Nhận báo giá</h3><p>Chuyên viên phản hồi giá cụ thể từng cuốn trong 24 giờ.</p></div>
-          <div class="step"><span class="step__icon"><i data-icon="truck"></i></span><h3>Nhận sách miễn phí</h3><p>Chúng tôi đến tận nơi, hoặc bạn gửi bưu điện — phí do chúng tôi chịu.</p></div>
-          <div class="step"><span class="step__icon"><i data-icon="wallet"></i></span><h3>Thanh toán</h3><p>Nhận tiền chuyển khoản, hoặc chọn điểm mua sách để được cộng thêm 20%.</p></div>
-        </div>
+        <ol class="steps">
+          <li class="step"><h3>Gửi danh sách</h3><p>Điền form bên dưới, kèm danh sách hoặc ảnh chụp gáy sách.</p></li>
+          <li class="step"><h3>Nhận báo giá</h3><p>Chúng tôi báo giá từng cuốn trong 24 giờ.</p></li>
+          <li class="step"><h3>Giao sách</h3><p>Chúng tôi đến nhận tận nơi, hoặc bạn gửi bưu điện và chúng tôi trả phí.</p></li>
+          <li class="step"><h3>Nhận tiền</h3><p>Nhận tiền chuyển khoản, hoặc chọn điểm mua sách để được cộng thêm 20%.</p></li>
+        </ol>
       </div>
     </section>
 
@@ -91,8 +93,7 @@
     <section class="section section--alt" id="sell-form-wrap">
       <div class="container sell-layout">
         <div>
-          <span class="eyebrow">Chúng tôi nhận gì?</span>
-          <h2 class="section-title">Sách nào cũng có thể <em>có người đọc tiếp</em></h2>
+          <h2 class="section-title">Chúng tôi nhận những sách nào</h2>
           <div class="accepted">
             <div class="accepted__item yes"><i data-icon="check"></i><div><strong>Nhận thu mua</strong><p>Văn học, kỹ năng, kinh tế, thiếu nhi, khoa học, ngoại văn, sách chuyên ngành còn giá trị, sách xưa và sách hiếm.</p></div></div>
             <div class="accepted__item yes"><i data-icon="check"></i><div><strong>Nhận ký gửi</strong><p>Sách sưu tầm, bộ sách trọn bộ, sách có chữ ký tác giả — bạn tự định giá, chúng tôi bán hộ với phí 20%.</p></div></div>
@@ -104,12 +105,12 @@
           <h2 class="panel__title">Gửi yêu cầu định giá</h2>
           <div class="form-grid">
             <div class="field">
-              <label for="s-name">Họ và tên <span style="color:var(--accent)">*</span></label>
+              <label for="s-name">Họ và tên <span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="s-name" name="name" autocomplete="name" placeholder="Nguyễn Văn A" required>
               <span class="error">Vui lòng nhập họ tên</span>
             </div>
             <div class="field">
-              <label for="s-phone">Số điện thoại / Zalo <span style="color:var(--accent)">*</span></label>
+              <label for="s-phone">Số điện thoại hoặc Zalo <span class="req" aria-hidden="true">*</span></label>
               <input class="input" id="s-phone" name="phone" type="tel" autocomplete="tel" placeholder="09xx xxx xxx" required>
               <span class="error">Số điện thoại chưa hợp lệ</span>
             </div>
@@ -122,10 +123,10 @@
               <select class="select" id="s-method" name="method"></select>
             </div>
             <div class="field full">
-              <label for="s-list">Danh sách sách <span style="color:var(--accent)">*</span></label>
+              <label for="s-list">Danh sách sách <span class="req" aria-hidden="true">*</span></label>
               <textarea class="textarea" id="s-list" name="bookList" rows="5" placeholder="Mỗi dòng một cuốn, ví dụ:&#10;Nhà Giả Kim – Paulo Coelho – còn mới&#10;Sapiens – bìa cứng – có ghi chú bút chì" required></textarea>
               <span class="hint">Mỗi dòng một cuốn. Có thể đính kèm ảnh ở bên dưới để được báo giá sát hơn.</span>
-              <span class="error">Hãy cho chúng tôi biết bạn có những cuốn nào</span>
+              <span class="error">Nhập ít nhất một cuốn sách</span>
             </div>
             <div class="field full">
               <span class="label">Ảnh sách <span class="hint">(tuỳ chọn, tối đa 4 ảnh)</span></span>
@@ -135,7 +136,7 @@
             </div>
             <label class="check full"><input type="checkbox" id="s-pickup" name="pickup" checked> Tôi muốn được nhận sách tận nơi</label>
           </div>
-          <button class="btn btn--lg btn--block" type="submit" style="margin-top:24px">Gửi yêu cầu <i data-icon="send"></i></button>
+          <button class="btn btn--lg btn--block sell-submit" type="submit">Gửi yêu cầu định giá</button>
           <p class="secure-note">Chúng tôi chỉ dùng thông tin này để liên hệ báo giá.</p>
         </form>
       </div>
@@ -145,12 +146,11 @@
     <section class="section" id="faq">
       <div class="container">
         <div class="section-head section-head--center">
-          <span class="eyebrow">Câu hỏi thường gặp</span>
-          <h2 class="section-title">Bạn hỏi, <em>chúng tôi trả lời</em></h2>
+          <h2 class="section-title">Câu hỏi thường gặp</h2>
         </div>
         <div class="faq">
           <details open>
-            <summary>Sách Chuyền Tay định giá sách cũ như thế nào? <i data-icon="plus"></i></summary>
+            <summary>Cửa hàng định giá sách cũ như thế nào? <i data-icon="plus"></i></summary>
             <p>Giá thu mua dựa trên ba yếu tố: tình trạng thực tế, nhu cầu của độc giả với đầu sách đó và giá bìa. Thông thường bạn nhận được 15–40% giá bìa; sách hiếm, bản in đầu hoặc sách ngoại văn có thể cao hơn.</p>
           </details>
           <details>
@@ -163,9 +163,9 @@
           </details>
           <details>
             <summary>Sách mua ở đây được làm sạch ra sao? <i data-icon="plus"></i></summary>
-            <p>Mỗi cuốn được lau bìa, khử mùi, phơi khô và kiểm tra 20 tiêu chí (gáy, trang, ghi chú, nấm mốc…). Sách được bọc giấy kraft và ghi rõ tình trạng trước khi lên kệ.</p>
+            <p>Mỗi cuốn được lau bìa, khử mùi, phơi khô và kiểm tra 20 tiêu chí: gáy, trang, ghi chú, nấm mốc. Tình trạng được ghi rõ trước khi sách lên kệ, và sách được bọc giấy kraft khi gửi đi.</p>
           </details>
-          <details>
+          <details id="doi-tra">
             <summary>Tôi có thể đổi trả sách đã mua không? <i data-icon="plus"></i></summary>
             <p>Có. Trong vòng 7 ngày nếu sách không đúng mô tả tình trạng, bạn được đổi cuốn khác hoặc hoàn tiền 100%, miễn phí vận chuyển hai chiều.</p>
           </details>
@@ -179,7 +179,7 @@
     <div class="backdrop" data-close-modal></div>
     <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="sell-modal-title">
       <div class="modal__icon"><i data-icon="check"></i></div>
-      <h2 id="sell-modal-title">Đã nhận yêu cầu!</h2>
+      <h2 id="sell-modal-title">Đã gửi yêu cầu định giá</h2>
       <p id="sell-modal-text">Chúng tôi sẽ liên hệ báo giá trong vòng 24 giờ.</p>
       <div class="modal__actions">
         <button class="btn" type="button" data-close-modal>Đóng</button>
